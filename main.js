@@ -2,6 +2,32 @@ import createFastify from 'npm:fastify@^4';
 import PQueue from 'npm:p-queue@^8';
 import Joi from 'npm:joi@^17';
 
+{
+    const
+        prependMetadata = (message, isError) => `[${new Date().toLocaleString()}]${isError ? ' [!]' : ''} ${message}`,
+        consoleLog = console.log,
+        consoleError = console.error,
+        writeLogFile = message => Deno.writeTextFile(
+            './dynapt.log',
+            `${message}\n`,
+            {
+                create: true,
+                append: true
+            }
+        );
+    console.log = message => {
+        message = prependMetadata(message);
+        consoleLog(message);
+        writeLogFile(message);
+    };
+    console.error = message => {
+        if(message === 'Not implemented: Server.setTimeout()') return;
+        message = prependMetadata(message, true);
+        consoleError(message);
+        writeLogFile(message);
+    };
+}
+
 const
     configPath = './config.json',
     cachePath = './cache.json',
