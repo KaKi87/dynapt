@@ -143,8 +143,9 @@ let updatingPackages;
 fastify.get(
     '/Packages',
     async () => {
-        if(!updatingPackages)
-            updatingPackages = updatePackages();
+        if(updatingPackages)
+            return updatingPackages;
+        updatingPackages = updatePackages();
         const result = await updatingPackages;
         setTimeout(() => updatingPackages = undefined, 60000);
         return result;
