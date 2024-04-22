@@ -1,8 +1,8 @@
 import { Readable } from 'node:stream';
 
+import Joi from 'npm:joi@^17';
 import createFastify from 'npm:fastify@^4';
 import PQueue from 'npm:p-queue@^8';
-import Joi from 'npm:joi@^17';
 import axios from 'npm:axios@0.21.1';
 
 {
