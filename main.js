@@ -4,7 +4,10 @@ import Joi from 'npm:joi@^17';
 
 {
     const
-        prependMetadata = (message, isError) => `[${new Date().toLocaleString()}]${isError ? ' [!]' : ''} ${message}`,
+        prependMetadata = (message, isError) => {
+            const metadata = `${isError ? '[!]' : '   '} [${new Date().toLocaleString()}] `;
+            return `${metadata}${message.split('\n').join(`\n${' '.repeat(metadata.length)}`)}`;
+        },
         consoleLog = console.log,
         consoleError = console.error,
         writeLogFile = message => Deno.writeTextFile(
