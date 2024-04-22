@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 
 if [[ -z "$VERSION" ]]; then
-    echo '"VERSION" env variable missing' >&2
-    exit 1
+  head=$(cat .git/HEAD)
+  head=${head:5}
+  hash=$(cat .git/$head)
+  VERSION=${hash:0:7}
 fi
 
 for target in 'x86_64-unknown-linux-gnu' 'aarch64-unknown-linux-gnu'; do
