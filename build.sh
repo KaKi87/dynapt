@@ -6,5 +6,5 @@ if [[ -z "$VERSION" ]]; then
 fi
 
 for target in 'x86_64-unknown-linux-gnu' 'aarch64-unknown-linux-gnu'; do
-  deno compile -A --target "$target" -o build/dynamic-ppa-"$VERSION"-"$target" ./main.js
+  deno compile -A --target "$target" -o build/dynapt-"$VERSION"-"$target" ./main.js
 done
