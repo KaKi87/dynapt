@@ -1,6 +1,9 @@
+import { Readable } from 'node:stream';
+
 import createFastify from 'npm:fastify@^4';
 import PQueue from 'npm:p-queue@^8';
 import Joi from 'npm:joi@^17';
+import axios from 'npm:axios@0.21.1';
 
 {
     const
@@ -94,41 +97,43 @@ const updatePackages = async () => {
                                 console.log(`├── Fetching ${appText}`);
                                 url = `https://api.github.com/repos/${source.github}/releases/latest`;
                             }
-                            const
-                                etag = cache[source.id]?.etag,
-                                response = await fetch(
+                            const etag = cache[source.id]?.etag;
+                            let response;
+                            try {
+                                response = await axios({
                                     url,
-                                    {
-                                        headers: {
-                                            ...etag ? {
-                                                'if-none-match': etag
-                                            } : {}
-                                        }
-                                    }
-                                );
+                                    headers: {
+                                        ...etag ? {
+                                            'if-none-match': etag
+                                        } : {}
+                                    },
+                                    ...source.url ? {
+                                        responseType: 'stream'
+                                    } : {},
+                                    validateStatus: status => [200, 304].includes(status)
+                                });
+                            }
+                            catch(error){
+                                return console.error(`├── Failed ${appText} : ${error.satck || error}`);
+                            }
                             if(response.status === 304)
                                 return console.log(`├── Canceled ${appText} : unmodified`);
-                            if(response.status !== 200)
-                                return console.error(`├── Failed ${appText} : status code ${response.status}`);
                             if(!cache[source.id])
                                 cache[source.id] = {};
-                            cache[source.id].etag = response.headers.get('etag');
-                            if(source.url){
+                            cache[source.id].etag = response.headers['etag'];
+                            if(source.url)
                                 console.log(`├── Downloaded ${appText}`);
-                                return response;
-                            }
                             if(source.github){
-                                const data = await response.json();
-                                if(cache[source.id].id === data['id'])
+                                if(cache[source.id].id === response.data['id'])
                                     return console.log(`├── Canceled ${appText} : unmodified`);
-                                cache[source.id].id = data['id'];
+                                cache[source.id].id = response.data['id'];
                                 console.log(`├── Fetched ${appText}`);
-                                return data;
                             }
+                            return response;
                         });
                     if(!response) return;
                     if(source.url)
-                        await response.body.pipeTo(
+                        Readable.toWeb(response.data).pipeTo(
                             (await Deno.open(
                                 `./data/${crypto.randomUUID()}.deb`,
                                 { create: true, write: true }
@@ -136,12 +141,15 @@ const updatePackages = async () => {
                         );
                     else if(source.github)
                         await queue.addAll(
-                            response['assets']
+                            response.data['assets']
                                 .filter(item => item['name'].endsWith('.deb'))
                                 .map((item, fileIndex) => async () => {
                                     const appText = `'${app.name}' (${app.sources.length > 1 ? `source #${sourceIndex + 1}, ` : ''}file #${fileIndex + 1})`;
                                     console.log(`├── Downloading ${appText}`);
-                                    await (await fetch(item['browser_download_url'])).body.pipeTo(
+                                    Readable.toWeb((await axios({
+                                        url: item['browser_download_url'],
+                                        responseType: 'stream'
+                                    })).data).pipeTo(
                                         (await Deno.open(
                                             `./data/${crypto.randomUUID()}.deb`,
                                             { create: true, write: true }
