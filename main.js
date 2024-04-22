@@ -6,7 +6,7 @@ import Joi from 'npm:joi@^17';
     const
         prependMetadata = (message, isError) => {
             const metadata = `${isError ? '[!]' : '   '} [${new Date().toLocaleString()}] `;
-            return `${metadata}${message.split('\n').join(`\n${' '.repeat(metadata.length)}`)}`;
+            return `${metadata}${(message.stack || message).split('\n').join(`\n${' '.repeat(metadata.length)}`)}`;
         },
         consoleLog = console.log,
         consoleError = console.error,
@@ -50,6 +50,11 @@ const
         port
     } = await getConfig(),
     fastify = createFastify();
+
+fastify.setErrorHandler((error, _, reply) => {
+    console.error(error);
+    reply.status(500).send();
+});
 
 const updatePackages = async () => {
     const t1 = Date.now();
