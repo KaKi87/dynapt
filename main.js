@@ -45,7 +45,8 @@ const
             sources: Joi.array().items(Joi.object({
                 id: Joi.string().uuid(),
                 url: Joi.string().uri({ scheme: 'https' }),
-                github: Joi.string().regex(/^[\w.-]+\/[\w.-]+$/)
+                github: Joi.string().regex(/^[\w.-]+\/[\w.-]+$/),
+                filter: Joi.string() // TODO restrict to GitHub
             }).xor('url', 'github')).min(1).required()
         }))
     }).validateAsync(JSON.parse(await Deno.readTextFile(configPath))),
@@ -142,7 +143,7 @@ const updatePackages = async () => {
                     else if(source.github)
                         await queue.addAll(
                             response.data['assets']
-                                .filter(item => item['name'].endsWith('.deb'))
+                                .filter(item => item['name'].endsWith('.deb') && (!source.filter || item['name'].includes(source.filter)))
                                 .map((item, fileIndex) => async () => {
                                     const appText = `'${app.name}' (${app.sources.length > 1 ? `source #${sourceIndex + 1}, ` : ''}file #${fileIndex + 1})`;
                                     console.log(`├── Downloading ${appText}`);
