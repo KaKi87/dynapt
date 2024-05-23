@@ -156,7 +156,7 @@ const updatePackages = async () => {
                                         responseType: 'stream'
                                     })).data).pipeTo(
                                         (await Deno.open(
-                                            `./data/${crypto.randomUUID()}.deb`,
+                                            `./data/${source.id}-${fileIndex}.deb`,
                                             { create: true, write: true }
                                         )).writable
                                     );
