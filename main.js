@@ -9,7 +9,7 @@ import axios from 'npm:axios@0.21.1';
     const
         prependMetadata = (message, isError) => {
             const metadata = `${isError ? '[!]' : '   '} [${new Date().toLocaleString()}] `;
-            return `${metadata}${(message.stack || message).split('\n').join(`\n${' '.repeat(metadata.length)}`)}`;
+            return `${metadata}${(message.stack || message).toString().split('\n').join(`\n${' '.repeat(metadata.length)}`)}`;
         },
         consoleLog = console.log,
         consoleError = console.error,
