@@ -11,16 +11,10 @@ export const updatePackages = async () => {
     console.log('· Updating packages');
     const
         t1 = Date.now(),
-        config = await getConfig(),
         {
             concurrency,
             apps
-        } = config,
-        sourcesWithoutId = apps.flatMap(app => app.sources).filter(source => !source.id);
-    if(sourcesWithoutId.length){
-        sourcesWithoutId.forEach(source => source.id = crypto.randomUUID());
-        await Deno.writeTextFile(configPath, JSON.stringify(config, null, 4));
-    }
+        } = await getConfig();
     let cache;
     try {
         cache = JSON.parse(await Deno.readTextFile(cachePath));
