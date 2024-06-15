@@ -43,7 +43,7 @@ fastify.setErrorHandler((error, _, reply) => {
     reply.status(500).send();
 });
 
-let updatingPackages;
+let updatingPackages, updatingPackagesTimeout;
 
 fastify.get(
     '/Packages',
@@ -52,7 +52,8 @@ fastify.get(
             return updatingPackages;
         updatingPackages = updatePackages();
         const result = await updatingPackages;
-        setTimeout(() => updatingPackages = undefined, 60000);
+        clearTimeout(updatingPackagesTimeout);
+        updatingPackagesTimeout = setTimeout(() => updatingPackages = undefined, 60000);
         return result;
     }
 );
