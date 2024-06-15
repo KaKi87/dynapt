@@ -1,3 +1,5 @@
+import { program } from 'npm:commander@^12';
+
 import { serve } from './src/server.js';
 
 {
@@ -29,4 +31,8 @@ import { serve } from './src/server.js';
     };
 }
 
-await serve();
+program
+    .command('serve', { isDefault: true })
+    .action(serve);
+
+program.parse();
