@@ -1,7 +1,7 @@
 import { Readable } from 'node:stream';
 
 import PQueue from 'npm:p-queue@^8';
-import axios from 'npm:axios@0.21.1';
+import axios from 'npm:axios@^1';
 
 import { getConfig } from './getConfig.js';
 
