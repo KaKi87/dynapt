@@ -1,7 +1,6 @@
-import { Readable } from 'node:stream';
-
 import PQueue from 'npm:p-queue@^8';
-import axios from 'npm:axios@^1';
+
+import axios from '../lib/axios.js';
 
 import { getConfig } from './getConfig.js';
 
@@ -75,7 +74,7 @@ export const updatePackages = async () => {
                         });
                     if(!response) return;
                     if(source.url)
-                        Readable.toWeb(response.data).pipeTo(
+                        response.data.pipeTo(
                             (await Deno.open(
                                 `./data/${crypto.randomUUID()}.deb`,
                                 { create: true, write: true }
@@ -88,10 +87,10 @@ export const updatePackages = async () => {
                                 .map((item, fileIndex) => async () => {
                                     const appText = `'${app.name}' (${app.sources.length > 1 ? `source #${sourceIndex + 1}, ` : ''}file #${fileIndex + 1})`;
                                     console.log(`├── Downloading ${appText}`);
-                                    Readable.toWeb((await axios({
+                                    (await axios({
                                         url: item['browser_download_url'],
                                         responseType: 'stream'
-                                    })).data).pipeTo(
+                                    })).data.pipeTo(
                                         (await Deno.open(
                                             `./data/${source.id}-${fileIndex}.deb`,
                                             { create: true, write: true }
