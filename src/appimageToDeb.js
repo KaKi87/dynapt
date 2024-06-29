@@ -91,5 +91,5 @@ export default async ({
     if(stdout === `dpkg-deb: building package '${packageName}' in '${debPath}'.\n`)
         return debPath;
 
-    throw(stderr);
+    throw new Error(stderr);
 };
