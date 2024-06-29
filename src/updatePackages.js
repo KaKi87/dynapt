@@ -4,7 +4,7 @@ import axios from '../lib/axios.js';
 
 import { getConfig } from './getConfig.js';
 
-const cachePath = './cache.json';
+const CACHE_PATH = './cache.json';
 
 export const updatePackages = async () => {
     console.log('· Updating packages');
@@ -16,7 +16,7 @@ export const updatePackages = async () => {
         } = await getConfig();
     let cache;
     try {
-        cache = JSON.parse(await Deno.readTextFile(cachePath));
+        cache = JSON.parse(await Deno.readTextFile(CACHE_PATH));
     }
     catch {
         cache = {}
@@ -103,7 +103,7 @@ export const updatePackages = async () => {
             )
         )
     );
-    await Deno.writeTextFile(cachePath, JSON.stringify(cache, null, 4));
+    await Deno.writeTextFile(CACHE_PATH, JSON.stringify(cache, null, 4));
     const t2 = Date.now();
     console.log(`├── All downloads completed in ${t2 - t1}ms\n├── Generating metadata`);
     const metadata = new TextDecoder().decode(
