@@ -76,7 +76,7 @@ export const updatePackages = async () => {
                     if(source.url)
                         response.data.pipeTo(
                             (await Deno.open(
-                                `./data/${crypto.randomUUID()}.deb`,
+                                `./data/${source.id}.deb`,
                                 { create: true, write: true }
                             )).writable
                         );
