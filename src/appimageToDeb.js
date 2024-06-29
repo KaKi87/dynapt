@@ -7,17 +7,16 @@ export default async ({
     inputPath,
     outputPath
 }) => {
-    const
-        extract = async pattern => joinPath(
-            outputPath,
-            new TextDecoder().decode((await (new Deno.Command(
-                inputPath,
-                {
-                    args: ['--appimage-extract', pattern],
-                    cwd: outputPath
-                }
-            )).output()).stdout).trim()
-        );
+    const extract = async pattern => joinPath(
+        outputPath,
+        new TextDecoder().decode((await (new Deno.Command(
+            inputPath,
+            {
+                args: ['--appimage-extract', pattern],
+                cwd: outputPath
+            }
+        )).output()).stdout).trim()
+    );
 
     await Deno.mkdir(outputPath, { recursive: true });
 
@@ -86,7 +85,6 @@ export default async ({
         stdout,
         stderr
     } = await new Deno.Command('dpkg-deb', { args: ['--build', joinPath(outputPath, packageName)] }).output();
-
     stdout = new TextDecoder().decode(stdout);
     stderr = new TextDecoder().decode(stderr);
 
