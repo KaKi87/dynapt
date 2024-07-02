@@ -23,7 +23,7 @@ export const updatePackages = async () => {
         cache = {}
     }
     const queue = new PQueue({ ...concurrency ? { concurrency } : {} });
-    await Promise.all(
+    const packages = await Promise.all(
         apps.flatMap(
             app => app.sources.map(
                 async (source, sourceIndex) => {
@@ -69,7 +69,14 @@ export const updatePackages = async () => {
                             console.log(`├── Fetched ${appText}`);
                             return response;
                         });
-                    if(!response) return;
+                    if(!response){
+                        const packages = [];
+                        for await (const item of Deno.readDir('./data')){
+                            if(item.isFile && item.name.startsWith(`${source.id}-`) && item.name.endsWith('.package'))
+                                packages.push(await Deno.readTextFile(`./data/${item.name}`));
+                        }
+                        return packages.join('');
+                    }
                     const files = [];
                     if(source.url)
                         files.push({ getStream: () => response.data });
@@ -85,11 +92,22 @@ export const updatePackages = async () => {
                                     })).data
                                 }))
                         );
-                    await queue.addAll(files.map((file, fileIndex) => async () => {
-                        const appText = `'${app.name}' (${app.sources.length > 1 ? `source #${sourceIndex + 1}, ` : ''}file #${fileIndex + 1})`;
+                    return await queue.addAll(files.map((file, fileIndex) => async () => {
+                        const
+                            appText = `'${app.name}' (${app.sources.length > 1 ? `source #${sourceIndex + 1}, ` : ''}file #${fileIndex + 1})`,
+                            filePath = `./data/${source.id}-${fileIndex}.deb`;
                         console.log(`├── Downloading ${appText}`);
-                        Readable.toWeb(await file.getStream()).pipeTo((await Deno.open(`./data/${source.id}-${fileIndex}.deb`, { create: true, write: true })).writable);
-                        console.log(`├── Downloaded ${appText}`);
+                        Readable.toWeb(await file.getStream()).pipeTo((await Deno.open(filePath, { create: true, write: true })).writable);
+                        console.log(`├── Downloaded ${appText}\n│   Generating package`);
+const packageData = new TextDecoder().decode(
+                            (await new Deno.Command(
+                                'dpkg-scanpackages',
+                                { args: [filePath] }
+                            ).output()).stdout
+                        );
+                        await Deno.writeTextFile(`./data/${source.id}-${fileIndex}.package`, packageData);
+                        console.log(`├── Package generated for ${appText}`);
+                        return packageData;
                     }));
                 }
             )
@@ -97,19 +115,6 @@ export const updatePackages = async () => {
     );
     await Deno.writeTextFile(CACHE_PATH, JSON.stringify(cache, null, 4));
     const t2 = Date.now();
-    console.log(`├── All downloads completed in ${t2 - t1}ms\n├── Generating metadata`);
-    const metadata = new TextDecoder().decode(
-        (await new Deno.Command(
-            'dpkg-scanpackages',
-            {
-                args: [
-                    '--multiversion',
-                    'data'
-                ]
-            }
-        ).output()).stdout
-    );
-    const t3 = Date.now();
-    console.log(`│   └── Completed in ${t3 - t2}ms\n└── All tasks completed in ${t3 - t1}ms`);
-    return metadata;
+    console.log(`└── Completed in ${t2 - t1}ms`);
+    return packages.join('').replaceAll(/^(Filename: ).+(data\/.+)/gm, '$1$2');
 };
