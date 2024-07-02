@@ -29,16 +29,13 @@ export const updatePackages = async () => {
                     const
                         appText = `'${app.name}'${app.sources.length > 1 ? ` (source #${sourceIndex + 1})` : ''}`,
                         response = await queue.add(async () => {
-                            let url;
-                            if(source.url){
-                                console.log(`├── Downloading ${appText}`);
-                                ({ url } = source);
-                            }
-                            else if(source.github){
-                                console.log(`├── Fetching ${appText}`);
-                                url = `https://api.github.com/repos/${source.github}/releases/latest`;
-                            }
-                            const etag = cache[source.id]?.etag;
+                            console.log(`├── Fetching ${appText}`);
+                            const
+                                url =
+                                source.url    ? source.url :
+                                source.github ? `https://api.github.com/repos/${source.github}/releases/latest` :
+                                    undefined,
+                                etag = cache[source.id]?.etag;
                             let response;
                             try {
                                 response = await axios({
@@ -57,19 +54,18 @@ export const updatePackages = async () => {
                             catch(error){
                                 return console.error(`├── Failed ${appText} : ${error.satck || error}`);
                             }
-                            if(response.status === 304)
+                            const isUnmodified =
+                                source.url    ? response.status === 304 :
+                                source.github ? response.status === 304 || cache[source.id].id === response.data['id'] :
+                                undefined;
+                            if(isUnmodified)
                                 return console.log(`├── Canceled ${appText} : unmodified`);
                             if(!cache[source.id])
                                 cache[source.id] = {};
                             cache[source.id].etag = response.headers['etag'];
-                            if(source.url)
-                                console.log(`├── Downloaded ${appText}`);
-                            if(source.github){
-                                if(cache[source.id].id === response.data['id'])
-                                    return console.log(`├── Canceled ${appText} : unmodified`);
+                            if(source.github)
                                 cache[source.id].id = response.data['id'];
-                                console.log(`├── Fetched ${appText}`);
-                            }
+                            console.log(`├── Fetched ${appText}`);
                             return response;
                         });
                     if(!response) return;
