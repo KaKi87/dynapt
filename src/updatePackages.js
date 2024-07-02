@@ -73,32 +73,27 @@ export const updatePackages = async () => {
                             return response;
                         });
                     if(!response) return;
+                    const files = [];
                     if(source.url)
-                        response.data.pipeTo(
-                            (await Deno.open(
-                                `./data/${source.id}.deb`,
-                                { create: true, write: true }
-                            )).writable
-                        );
+                        files.push({ getStream: () => response.data });
                     else if(source.github)
-                        await queue.addAll(
-                            response.data['assets']
+                        files.push(
+                            ...response
+                                .data['assets']
                                 .filter(item => item['name'].endsWith('.deb') && (!source.filter || item['name'].includes(source.filter)))
-                                .map((item, fileIndex) => async () => {
-                                    const appText = `'${app.name}' (${app.sources.length > 1 ? `source #${sourceIndex + 1}, ` : ''}file #${fileIndex + 1})`;
-                                    console.log(`├── Downloading ${appText}`);
-                                    (await axios({
+                                .map(item => ({
+                                    getStream: async () => (await axios({
                                         url: item['browser_download_url'],
                                         responseType: 'stream'
-                                    })).data.pipeTo(
-                                        (await Deno.open(
-                                            `./data/${source.id}-${fileIndex}.deb`,
-                                            { create: true, write: true }
-                                        )).writable
-                                    );
-                                    console.log(`├── Downloaded ${appText}`);
-                                })
+                                    })).data
+                                }))
                         );
+                    await queue.addAll(files.map((file, fileIndex) => async () => {
+                        const appText = `'${app.name}' (${app.sources.length > 1 ? `source #${sourceIndex + 1}, ` : ''}file #${fileIndex + 1})`;
+                        console.log(`├── Downloading ${appText}`);
+                        (await file.getStream()).pipeTo((await Deno.open(`./data/${source.id}-${fileIndex}.deb`, { create: true, write: true })).writable);
+                        console.log(`├── Downloaded ${appText}`);
+                    }));
                 }
             )
         )
