@@ -1,6 +1,7 @@
-import PQueue from 'npm:p-queue@^8';
+import { Readable } from 'node:stream';
 
-import axios from '../lib/axios.js';
+import PQueue from 'npm:p-queue@^8';
+import axios from 'npm:axios@^1.7.2';
 
 import { getConfig } from './getConfig.js';
 
@@ -87,7 +88,7 @@ export const updatePackages = async () => {
                     await queue.addAll(files.map((file, fileIndex) => async () => {
                         const appText = `'${app.name}' (${app.sources.length > 1 ? `source #${sourceIndex + 1}, ` : ''}file #${fileIndex + 1})`;
                         console.log(`├── Downloading ${appText}`);
-                        (await file.getStream()).pipeTo((await Deno.open(`./data/${source.id}-${fileIndex}.deb`, { create: true, write: true })).writable);
+                        Readable.toWeb(await file.getStream()).pipeTo((await Deno.open(`./data/${source.id}-${fileIndex}.deb`, { create: true, write: true })).writable);
                         console.log(`├── Downloaded ${appText}`);
                     }));
                 }
