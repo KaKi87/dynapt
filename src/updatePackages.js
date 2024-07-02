@@ -57,7 +57,7 @@ export const updatePackages = async () => {
                             }
                             const isUnmodified =
                                 source.url    ? response.status === 304 :
-                                source.github ? response.status === 304 || cache[source.id].id === response.data['id'] :
+                                source.github ? response.status === 304 || cache[source.id]?.id === response.data['id'] :
                                 undefined;
                             if(isUnmodified)
                                 return console.log(`├── Canceled ${appText} : unmodified`);
