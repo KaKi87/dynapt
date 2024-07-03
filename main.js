@@ -35,4 +35,11 @@ program
     .command('serve', { isDefault: true })
     .action(serve);
 
+program
+    .command('clean')
+    .action(async () => {
+        await new Deno.Command('bash', { args: ['-c', 'rm -r ./cache.json ./data/*'] }).output();
+        console.log('✓ Cache cleaned');
+    });
+
 program.parse();
