@@ -108,8 +108,8 @@ export const updatePackages = async () => {
                         if(source.isAppimage){
                             await new Deno.Command('chmod', { args: ['+x', filePath] }).output();
                             filePath = await appimageToDeb(
-                                joinPath(new URL('.', import.meta.url).pathname, '..', filePath),
-                                `./data/${source.id}-${fileIndex}`
+                                joinPath(Deno.cwd(), filePath),
+                                joinPath(Deno.cwd(), `./data/${source.id}-${fileIndex}`)
                             );
                             console.log(`├── DEB generated for ${appText}\n│   Generating package`);
                         }
