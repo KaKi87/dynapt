@@ -2,6 +2,11 @@ import { Readable } from 'node:stream';
 
 import PQueue from 'npm:p-queue@^8';
 import axios from 'npm:axios@^1.7.2';
+import {
+    join as joinPath
+} from 'https://deno.land/std@0.224.0/path/mod.ts';
+
+import appimageToDeb from '../lib/appimageToDeb.js';
 
 import { getConfig } from './getConfig.js';
 
@@ -77,14 +82,16 @@ export const updatePackages = async () => {
                         }
                         return packages.join('');
                     }
-                    const files = [];
+                    const
+                        files = [],
+                        fileExtension = source.isAppimage ? '.appimage' : '.deb';
                     if(source.url)
                         files.push({ getStream: () => response.data });
                     else if(source.github)
                         files.push(
                             ...response
                                 .data['assets']
-                                .filter(item => item['name'].endsWith('.deb') && (!source.filter || item['name'].includes(source.filter)))
+                                .filter(item => item['name'].toLowerCase().endsWith(fileExtension) && (!source.filter || item['name'].includes(source.filter)))
                                 .map(item => ({
                                     getStream: async () => (await axios({
                                         url: item['browser_download_url'],
@@ -93,12 +100,19 @@ export const updatePackages = async () => {
                                 }))
                         );
                     return await queue.addAll(files.map((file, fileIndex) => async () => {
-                        const
-                            appText = `'${app.name}' (${app.sources.length > 1 ? `source #${sourceIndex + 1}, ` : ''}file #${fileIndex + 1})`,
-                            filePath = `./data/${source.id}-${fileIndex}.deb`;
+                        const appText = `'${app.name}' (${app.sources.length > 1 ? `source #${sourceIndex + 1}, ` : ''}file #${fileIndex + 1})`;
+                        let filePath = `./data/${source.id}-${fileIndex}${fileExtension}`;
                         console.log(`├── Downloading ${appText}`);
                         await Readable.toWeb(await file.getStream()).pipeTo((await Deno.open(filePath, { create: true, write: true })).writable);
-                        console.log(`├── Downloaded ${appText}\n│   Generating package`);
+                        console.log(`├── Downloaded ${appText}\n│   Generating ${source.isAppimage ? 'DEB' : 'package'}`);
+                        if(source.isAppimage){
+                            await new Deno.Command('chmod', { args: ['+x', filePath] }).output();
+                            filePath = await appimageToDeb(
+                                joinPath(new URL('.', import.meta.url).pathname, '..', filePath),
+                                `./data/${source.id}-${fileIndex}`
+                            );
+                            console.log(`├── DEB generated for ${appText}\n│   Generating package`);
+                        }
                         const packageData = new TextDecoder().decode(
                             (await new Deno.Command(
                                 'dpkg-scanpackages',

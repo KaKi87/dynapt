@@ -15,7 +15,8 @@ export const getConfig = async () => {
                             id: Joi.string().uuid(),
                             url: Joi.string().uri({ scheme: 'https' }),
                             github: Joi.string().regex(/^[\w.-]+\/[\w.-]+$/),
-                            filter: Joi.string()
+                            filter: Joi.string(),
+                            isAppimage: Joi.boolean()
                         }).xor('url', 'github').with('filter', 'github')
                     ).min(1).required()
                 })

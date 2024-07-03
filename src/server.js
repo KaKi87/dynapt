@@ -34,6 +34,10 @@ export const serve = async () => {
         '/data/:fileName',
         async (request, reply) => reply.send(await Deno.readFile(`./data/${request.params.fileName}`))
     );
+    fastify.get(
+        '/data/:directoryName/:fileName',
+        async (request, reply) => reply.send(await Deno.readFile(`./data/${request.params.directoryName}/${request.params.fileName}`))
+    );
 
     await fastify.listen({ port });
     console.log(`Listening to localhost:${port}`);
