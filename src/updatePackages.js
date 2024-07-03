@@ -33,8 +33,8 @@ export const updatePackages = async () => {
                             console.log(`├── Fetching ${appText}`);
                             const
                                 url =
-                                source.url    ? source.url :
-                                source.github ? `https://api.github.com/repos/${source.github}/releases/latest` :
+                                    source.url    ? source.url :
+                                    source.github ? `https://api.github.com/repos/${source.github}/releases/latest` :
                                     undefined,
                                 etag = cache[source.id]?.etag;
                             let response;
@@ -99,7 +99,7 @@ export const updatePackages = async () => {
                         console.log(`├── Downloading ${appText}`);
                         Readable.toWeb(await file.getStream()).pipeTo((await Deno.open(filePath, { create: true, write: true })).writable);
                         console.log(`├── Downloaded ${appText}\n│   Generating package`);
-const packageData = new TextDecoder().decode(
+                        const packageData = new TextDecoder().decode(
                             (await new Deno.Command(
                                 'dpkg-scanpackages',
                                 { args: [filePath] }
