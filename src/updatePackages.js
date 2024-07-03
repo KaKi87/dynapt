@@ -97,7 +97,7 @@ export const updatePackages = async () => {
                             appText = `'${app.name}' (${app.sources.length > 1 ? `source #${sourceIndex + 1}, ` : ''}file #${fileIndex + 1})`,
                             filePath = `./data/${source.id}-${fileIndex}.deb`;
                         console.log(`├── Downloading ${appText}`);
-                        Readable.toWeb(await file.getStream()).pipeTo((await Deno.open(filePath, { create: true, write: true })).writable);
+                        await Readable.toWeb(await file.getStream()).pipeTo((await Deno.open(filePath, { create: true, write: true })).writable);
                         console.log(`├── Downloaded ${appText}\n│   Generating package`);
                         const packageData = new TextDecoder().decode(
                             (await new Deno.Command(
