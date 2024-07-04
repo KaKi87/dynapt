@@ -1,4 +1,4 @@
-import { program } from 'npm:commander@^12';
+import { program, Option } from 'npm:commander@^12';
 
 import { serve } from './src/server.js';
 
@@ -31,8 +31,27 @@ import { serve } from './src/server.js';
     };
 }
 
+const version = _ => console.log(`dynapt ${program.opts().setVersion}`);
+
 program
-    .command('serve', { isDefault: true })
+    .name('dynapt')
+    .description('Dynamic APT repository')
+    .allowExcessArguments(false)
+    .addOption(new Option('--set-version <version>').hideHelp())
+    .option('-v, -V, --version', 'Print version')
+    .addOption(new Option('--version').hideHelp())
+    .action(options => {
+        version(options);
+        if(options.V || options.version) return;
+        serve();
+    });
+
+program
+    .command('version', { hidden: true })
+    .action(version);
+
+program
+    .command('serve')
     .action(serve);
 
 program
