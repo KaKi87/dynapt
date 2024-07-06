@@ -96,7 +96,9 @@ export const updatePackages = async () => {
                                     getStream: async () => (await axios({
                                         url: item['browser_download_url'],
                                         responseType: 'stream'
-                                    })).data
+                                    })).data,
+                                    creationTimestamp: new Date(item['created_at']).getTime / 1000,
+                                    tagName: response.data['tag_name']
                                 }))
                         );
                     return await queue.addAll(files.map((file, fileIndex) => async () => {
@@ -109,7 +111,10 @@ export const updatePackages = async () => {
                             await new Deno.Command('chmod', { args: ['+x', filePath] }).output();
                             filePath = await appimageToDeb(
                                 joinPath(Deno.cwd(), filePath),
-                                joinPath(Deno.cwd(), `./data/${source.id}-${fileIndex}`)
+                                joinPath(Deno.cwd(), `./data/${source.id}-${fileIndex}`),
+                                {
+                                    fallbackVersion: file.tagName.match(/^v?([0-9].+)/)?.[1] || file.creationTimestamp / 1000
+                                }
                             );
                             console.log(`├── DEB generated for ${appText}\n│   Generating package`);
                         }
