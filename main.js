@@ -1,6 +1,7 @@
 import { program, Option } from 'npm:commander@^12';
 
 import { serve } from './src/server.js';
+import list from './src/list.js';
 
 {
     const
@@ -60,5 +61,9 @@ program
         await new Deno.Command('bash', { args: ['-c', 'rm -r ./cache.json ./data/*'] }).output();
         console.log('✓ Cache cleaned');
     });
+
+program
+    .command('list')
+    .action(list);
 
 program.parse();

@@ -1,0 +1,44 @@
+import AsciiTable from 'npm:ascii-table@0.0.9';
+
+import { getConfig } from './getConfig.js';
+
+export default async () => {
+    const
+        { apps } = await getConfig(),
+        packages = await Promise.all(
+            (await Array.fromAsync(Deno.readDir('./data')))
+                .filter(({ name }) => name.endsWith('.package'))
+                .map(({ name }) => (async () => {
+                    const data = (await Deno.readTextFile(`./data/${name}`)).split('\n');
+                    return {
+                        fileName: name,
+                        name: data[0].slice(9),
+                        version: data[1].slice(9),
+                        architecture: data[2].slice(14)
+                    };
+                })())
+        );
+
+    for(const line of new TextDecoder().decode((await new Deno.Command('apt', { args: ['list', '--installed', ...packages.map(_ => _.name)] }).output()).stdout).split('\n')){
+        const [name,, version, architecture] = line.split(/[/ ]/);
+        const packageData = packages.find(packageData => packageData.name === name && packageData.architecture === architecture);
+        if(packageData)
+            packageData.installedVersion = version;
+    }
+
+    console.log(
+        new AsciiTable()
+            .setHeading('App', 'Package name', 'Package architecture', 'Available version', 'Installed version')
+            .addRowMatrix(
+                apps.flatMap(app =>
+                    app.sources.flatMap(source => {
+                        const sourcePackages = packages.filter(({ fileName }) => fileName.startsWith(`${source.id}-`));
+                        if(!sourcePackages.length)
+                            return [[app.name]];
+                        return sourcePackages.map(packageData => [app.name, packageData.name, packageData.architecture, packageData.version, packageData.installedVersion]);
+                    })
+                )
+            )
+            .toString()
+    );
+};
