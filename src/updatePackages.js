@@ -2,6 +2,7 @@ import { Readable } from 'node:stream';
 
 import PQueue from 'npm:p-queue@^8';
 import axios from 'npm:axios@^1.7.2';
+import picomatch from 'npm:picomatch@^4.0.2';
 import {
     join as joinPath
 } from 'https://deno.land/std@0.224.0/path/mod.ts';
@@ -91,7 +92,7 @@ export const updatePackages = async () => {
                         files.push(
                             ...response
                                 .data['assets']
-                                .filter(item => item['name'].toLowerCase().endsWith(fileExtension) && (!source.filter || item['name'].includes(source.filter)))
+                                .filter(item => item['name'].toLowerCase().endsWith(fileExtension) && (!source.filter || picomatch(source.filter, { nocase: true })(item['name'])))
                                 .map(item => ({
                                     getStream: async () => (await axios({
                                         url: item['browser_download_url'],
