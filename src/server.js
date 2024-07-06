@@ -4,6 +4,35 @@ import { getConfig } from '../src/getConfig.js';
 import { updatePackages } from '../src/updatePackages.js';
 
 export const serve = async () => {
+    {
+        const
+            prependMetadata = (message, isError) => {
+                const metadata = `${isError ? '[!]' : '   '} [${new Date().toLocaleString()}] `;
+                return `${metadata}${(message?.stack || message)?.toString().split('\n').join(`\n${' '.repeat(metadata.length)}`)}`;
+            },
+            consoleLog = console.log,
+            consoleError = console.error,
+            writeLogFile = message => Deno.writeTextFile(
+                './dynapt.log',
+                `${message}\n`,
+                {
+                    create: true,
+                    append: true
+                }
+            );
+        console.log = message => {
+            message = prependMetadata(message);
+            consoleLog(message);
+            writeLogFile(message);
+        };
+        console.error = message => {
+            if(message === 'Not implemented: Server.setTimeout()') return;
+            message = prependMetadata(message, true);
+            consoleError(message);
+            writeLogFile(message);
+        };
+    }
+
     const
         {
             port
