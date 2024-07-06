@@ -20,14 +20,17 @@ program
 
 program
     .command('version', { hidden: true })
+    .description('Print version')
     .action(version);
 
 program
     .command('serve')
+    .description('Run APT repository server')
     .action(serve);
 
 program
     .command('clean')
+    .description('Clean cache')
     .action(async () => {
         await new Deno.Command('bash', { args: ['-c', 'rm -r ./cache.json ./data/*'] }).output();
         console.log('✓ Cache cleaned');
@@ -35,10 +38,12 @@ program
 
 program
     .command('list')
+    .description('List packages')
     .action(list);
 
 program
     .command('update')
+    .description('Update packages')
     .action(updatePackages);
 
 program.parse();
