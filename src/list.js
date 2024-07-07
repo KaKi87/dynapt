@@ -39,7 +39,7 @@ export default async () => {
                     app.sources.flatMap(source => {
                         const sourcePackages = packages.filter(({ fileName }) => fileName.startsWith(`${source.id}-`));
                         if(!sourcePackages.length)
-                            return [[app.name]];
+                            return [[app.name, ' ', ' ', ' ', ' ']];
                         return sourcePackages.map(packageData => [app.name, packageData.name, packageData.architecture, packageData.version, packageData.installedVersion]);
                     })
                 )
