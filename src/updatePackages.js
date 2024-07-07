@@ -98,7 +98,7 @@ export const updatePackages = async () => {
                                         url: item['browser_download_url'],
                                         responseType: 'stream'
                                     })).data,
-                                    creationTimestamp: new Date(item['created_at']).getTime / 1000,
+                                    creationTimestamp: new Date(item['created_at']).getTime() / 1000,
                                     tagName: response.data['tag_name']
                                 }))
                         );
