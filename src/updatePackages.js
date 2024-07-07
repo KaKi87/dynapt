@@ -1,5 +1,6 @@
 import { Readable } from 'node:stream';
 
+import { exists } from 'https://deno.land/std@0.224.0/fs/mod.ts';
 import PQueue from 'npm:p-queue@^8';
 import axios from 'npm:axios@^1.7.2';
 import picomatch from 'npm:picomatch@^4.0.2';
@@ -15,6 +16,8 @@ const CACHE_PATH = './cache.json';
 
 export const updatePackages = async () => {
     console.log('· Updating packages');
+    if(!await exists('./data'))
+        await Deno.mkdir('./data');
     const
         t1 = Date.now(),
         {

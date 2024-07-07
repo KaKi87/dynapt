@@ -3,10 +3,15 @@ import AsciiTable from 'npm:ascii-table@0.0.9';
 import { getConfig } from './getConfig.js';
 
 export default async () => {
+    let dataFiles;
+    try {
+        dataFiles = await Array.fromAsync(Deno.readDir('./data'));
+    }
+    catch {}
     const
         { apps } = await getConfig(),
-        packages = await Promise.all(
-            (await Array.fromAsync(Deno.readDir('./data')))
+        packages = dataFiles ? await Promise.all(
+            dataFiles
                 .filter(({ name }) => name.endsWith('.package'))
                 .map(({ name }) => (async () => {
                     const data = (await Deno.readTextFile(`./data/${name}`)).split('\n');
@@ -17,9 +22,9 @@ export default async () => {
                         architecture: data[2].slice(14)
                     };
                 })())
-        );
+        ) : [];
 
-    for(const line of new TextDecoder().decode((await new Deno.Command('apt', { args: ['list', '--installed', ...packages.map(_ => _.name)] }).output()).stdout).split('\n')){
+    if(packages) for(const line of new TextDecoder().decode((await new Deno.Command('apt', { args: ['list', '--installed', ...packages.map(_ => _.name)] }).output()).stdout).split('\n')){
         const [name,, version, architecture] = line.split(/[/ ]/);
         const packageData = packages.find(packageData => packageData.name === name && packageData.architecture === architecture);
         if(packageData)

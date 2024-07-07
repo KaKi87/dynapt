@@ -3,6 +3,14 @@ import Joi from 'npm:joi@^17';
 const configPath = './config.json';
 
 export const getConfig = async () => {
+    let configText;
+    try {
+        configText = await Deno.readTextFile(configPath);
+    }
+    catch {
+        console.log('Not configured');
+        Deno.exit(1);
+    }
     const
         config = await Joi.object({
             port: Joi.number().integer().positive().required(),
@@ -21,7 +29,7 @@ export const getConfig = async () => {
                     ).min(1).required()
                 })
             )
-        }).validateAsync(JSON.parse(await Deno.readTextFile(configPath))),
+        }).validateAsync(JSON.parse(configText)),
         sourcesWithoutId = config.apps.flatMap(app => app.sources).filter(source => !source.id);
     if(sourcesWithoutId.length){
         sourcesWithoutId.forEach(source => source.id = crypto.randomUUID());
