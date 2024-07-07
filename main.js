@@ -1,8 +1,12 @@
+import { exists } from 'https://deno.land/std@0.224.0/fs/mod.ts';
 import { program, Option } from 'npm:commander@^12';
 
 import { serve } from './src/server.js';
 import list from './src/list.js';
 import { updatePackages } from './src/updatePackages.js';
+
+if(!await exists('./data'))
+    await Deno.mkdir('./data');
 
 const version = _ => console.log(`dynapt ${program.opts().setVersion}`);
 
