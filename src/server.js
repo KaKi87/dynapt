@@ -1,5 +1,7 @@
+import { join as joinPath } from 'https://deno.land/std@0.224.0/path/mod.ts';
 import createFastify from 'npm:fastify@^4';
 
+import dirname from '../dirname.js';
 import { getConfig } from '../src/getConfig.js';
 import { updatePackages } from '../src/updatePackages.js';
 
@@ -13,7 +15,7 @@ export const serve = async () => {
             consoleLog = console.log,
             consoleError = console.error,
             writeLogFile = message => Deno.writeTextFile(
-                './dynapt.log',
+                joinPath(dirname, './dynapt.log'),
                 `${message}\n`,
                 {
                     create: true,

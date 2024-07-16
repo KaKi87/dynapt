@@ -1,11 +1,15 @@
+import { join as joinPath } from 'https://deno.land/std@0.224.0/path/mod.ts';
 import AsciiTable from 'npm:ascii-table@0.0.9';
 
+import dirname from '../dirname.js';
 import { getConfig } from './getConfig.js';
+
+const dataPath = joinPath(dirname, './data');
 
 export default async () => {
     let dataFiles;
     try {
-        dataFiles = await Array.fromAsync(Deno.readDir('./data'));
+        dataFiles = await Array.fromAsync(Deno.readDir(dataPath));
     }
     catch {}
     const
@@ -14,7 +18,7 @@ export default async () => {
             dataFiles
                 .filter(({ name }) => name.endsWith('.package'))
                 .map(({ name }) => (async () => {
-                    const data = (await Deno.readTextFile(`./data/${name}`)).split('\n');
+                    const data = (await Deno.readTextFile(joinPath(dataPath, name))).split('\n');
                     return {
                         fileName: name,
                         name: data[0].slice(9),

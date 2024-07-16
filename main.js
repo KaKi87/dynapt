@@ -1,6 +1,7 @@
 import { program, Option } from 'npm:commander@^12';
 
 import { serve } from './src/server.js';
+import dirname from './dirname.js';
 import list from './src/list.js';
 import { updatePackages } from './src/updatePackages.js';
 
@@ -10,6 +11,7 @@ program
     .name('dynapt')
     .description('Dynamic APT repository')
     .allowExcessArguments(false)
+    .addOption(new Option('--is-compiled').hideHelp())
     .addOption(new Option('--set-version <version>').hideHelp())
     .option('-v, -V, --version', 'Print version')
     .addOption(new Option('--version').hideHelp())
@@ -32,7 +34,7 @@ program
     .command('clean')
     .description('Clean cache')
     .action(async () => {
-        await new Deno.Command('bash', { args: ['-c', 'rm -r ./cache.json ./data/*'] }).output();
+        await new Deno.Command('bash', { args: ['-c', 'rm -r ./cache.json ./data/*'], cwd: dirname }).output();
         console.log('✓ Cache cleaned');
     });
 

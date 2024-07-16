@@ -1,11 +1,14 @@
+import { join as joinPath } from 'https://deno.land/std@0.224.0/path/mod.ts';
 import Joi from 'npm:joi@^17';
 
-const CONFIG_PATH = './config.json';
+import dirname from '../dirname.js';
+
+const configPath = joinPath(dirname, './config.json');
 
 export const getConfig = async () => {
     let configText;
     try {
-        configText = await Deno.readTextFile(CONFIG_PATH);
+        configText = await Deno.readTextFile(configPath);
     }
     catch {
         console.log('Not configured');
@@ -33,7 +36,7 @@ export const getConfig = async () => {
         sourcesWithoutId = config.apps.flatMap(app => app.sources).filter(source => !source.id);
     if(sourcesWithoutId.length){
         sourcesWithoutId.forEach(source => source.id = crypto.randomUUID());
-        await Deno.writeTextFile(CONFIG_PATH, JSON.stringify(config, null, 4));
+        await Deno.writeTextFile(configPath, JSON.stringify(config, null, 4));
     }
     return config;
 };

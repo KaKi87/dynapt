@@ -8,16 +8,19 @@ import {
     join as joinPath
 } from 'https://deno.land/std@0.224.0/path/mod.ts';
 
+import dirname from '../dirname.js';
 import appimageToDeb from '../lib/appimageToDeb.js';
 
 import { getConfig } from './getConfig.js';
 
-const CACHE_PATH = './cache.json';
+const
+    dataPath = joinPath(dirname, './data'),
+    cachePath = joinPath(dirname, './cache.json');
 
 export const updatePackages = async () => {
     console.log('· Updating packages');
-    if(!await exists('./data'))
-        await Deno.mkdir('./data');
+    if(!await exists(dataPath))
+        await Deno.mkdir(dataPath);
     const
         t1 = Date.now(),
         {
@@ -26,7 +29,7 @@ export const updatePackages = async () => {
         } = await getConfig();
     let cache;
     try {
-        cache = JSON.parse(await Deno.readTextFile(CACHE_PATH));
+        cache = JSON.parse(await Deno.readTextFile(cachePath));
     }
     catch {
         cache = {}
@@ -80,9 +83,9 @@ export const updatePackages = async () => {
                         });
                     if(!response){
                         const packages = [];
-                        for await (const item of Deno.readDir('./data')){
+                        for await (const item of Deno.readDir(dataPath)){
                             if(item.isFile && item.name.startsWith(`${source.id}-`) && item.name.endsWith('.package'))
-                                packages.push(await Deno.readTextFile(`./data/${item.name}`));
+                                packages.push(await Deno.readTextFile(joinPath(dataPath, item.name)));
                         }
                         return packages.join('');
                     }
@@ -107,15 +110,15 @@ export const updatePackages = async () => {
                         );
                     return await queue.addAll(files.map((file, fileIndex) => async () => {
                         const appText = `'${app.name}' (${app.sources.length > 1 ? `source #${sourceIndex + 1}, ` : ''}file #${fileIndex + 1})`;
-                        let filePath = `./data/${source.id}-${fileIndex}${fileExtension}`;
+                        let filePath = joinPath(dataPath, `${source.id}-${fileIndex}${fileExtension}`);
                         console.log(`├── Downloading ${appText}`);
                         await Readable.toWeb(await file.getStream()).pipeTo((await Deno.open(filePath, { create: true, write: true })).writable);
                         console.log(`├── Downloaded ${appText}\n│   Generating ${source.isAppimage ? 'DEB' : 'package'}`);
                         if(source.isAppimage){
                             await new Deno.Command('chmod', { args: ['+x', filePath] }).output();
                             filePath = await appimageToDeb(
-                                joinPath(Deno.cwd(), filePath),
-                                joinPath(Deno.cwd(), `./data/${source.id}-${fileIndex}`),
+                                filePath,
+                                joinPath(dataPath, `${source.id}-${fileIndex}`),
                                 {
                                     fallbackVersion: file.tagName.match(/^v?([0-9].+)/)?.[1] || file.creationTimestamp / 1000
                                 }
@@ -128,7 +131,7 @@ export const updatePackages = async () => {
                                 { args: [filePath] }
                             ).output()).stdout
                         );
-                        await Deno.writeTextFile(`./data/${source.id}-${fileIndex}.package`, packageData);
+                        await Deno.writeTextFile(joinPath(dataPath, `${source.id}-${fileIndex}.package`), packageData);
                         console.log(`├── Package generated for ${appText}`);
                         return packageData;
                     }));
@@ -136,7 +139,7 @@ export const updatePackages = async () => {
             )
         )
     );
-    await Deno.writeTextFile(CACHE_PATH, JSON.stringify(cache, null, 4));
+    await Deno.writeTextFile(cachePath, JSON.stringify(cache, null, 4));
     const t2 = Date.now();
     console.log(`└── Completed in ${t2 - t1}ms`);
     return packages.join('').replaceAll(/^(Filename: ).+(data\/.+)/gm, '$1$2');
