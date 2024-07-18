@@ -112,7 +112,12 @@ export const updatePackages = async () => {
                         const appText = `'${app.name}' (${app.sources.length > 1 ? `source #${sourceIndex + 1}, ` : ''}file #${fileIndex + 1})`;
                         let filePath = joinPath(dataPath, `${source.id}-${fileIndex}${fileExtension}`);
                         console.log(`├── Downloading ${appText}`);
-                        await Readable.toWeb(await file.getStream()).pipeTo((await Deno.open(filePath, { create: true, write: true })).writable);
+                        try {
+                            await Readable.toWeb(await file.getStream()).pipeTo((await Deno.open(filePath, { create: true, write: true })).writable);
+                        }
+                        catch(error){
+                            return console.error(`├── Failed ${appText} : ${error.satck || error}`);
+                        }
                         console.log(`├── Downloaded ${appText}\n│   Generating ${source.isAppimage ? 'DEB' : 'package'}`);
                         if(source.isAppimage){
                             await new Deno.Command('chmod', { args: ['+x', filePath] }).output();
