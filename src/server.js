@@ -41,6 +41,10 @@ export const serve = async () => {
         } = await getConfig(),
         fastify = createFastify();
 
+    fastify.addHook('preHandler', (request, _, done) => {
+        console.log(`${request.method} ${request.url}`);
+        done();
+    });
     fastify.setErrorHandler((error, _, reply) => {
         console.error(error);
         reply.status(500).send();
