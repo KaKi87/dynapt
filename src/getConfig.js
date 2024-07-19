@@ -25,8 +25,9 @@ export const getConfig = async () => {
                     url: Joi.string().uri({ scheme: 'https' }),
                     github: Joi.string().regex(/^[\w.-]+\/[\w.-]+$/),
                     filter: Joi.string(),
-                    isAppimage: Joi.boolean()
-                }).xor('url', 'github').with('filter', 'github')
+                    isAppimage: Joi.boolean().valid(true),
+                    bin: Joi.string()
+                }).xor('url', 'github').with('filter', 'github').with('bin', 'isAppimage')
             )
         }).validateAsync(JSON.parse(configText)),
         appsWithoutId = config.apps.filter(app => !app.id);

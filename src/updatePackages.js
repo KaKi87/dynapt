@@ -120,7 +120,8 @@ export const updatePackages = async () => {
                     filePath,
                     joinPath(dataPath, `${app.id}-${fileIndex}`),
                     {
-                        fallbackVersion: file.tagName.match(/^v?([0-9].+)/)?.[1] || file.creationTimestamp / 1000
+                        fallbackVersion: file.tagName.match(/^v?([0-9].+)/)?.[1] || file.creationTimestamp / 1000,
+                        bin: app.bin
                     }
                 );
                 console.log(`├── DEB generated for ${appText}\n│   Generating package`);
