@@ -21,21 +21,17 @@ export const getConfig = async () => {
             apps: Joi.array().items(
                 Joi.object({
                     name: Joi.string().required(),
-                    sources: Joi.array().items(
-                        Joi.object({
-                            id: Joi.string().uuid(),
-                            url: Joi.string().uri({ scheme: 'https' }),
-                            github: Joi.string().regex(/^[\w.-]+\/[\w.-]+$/),
-                            filter: Joi.string(),
-                            isAppimage: Joi.boolean()
-                        }).xor('url', 'github').with('filter', 'github')
-                    ).min(1).required()
-                })
+                    id: Joi.string().uuid(),
+                    url: Joi.string().uri({ scheme: 'https' }),
+                    github: Joi.string().regex(/^[\w.-]+\/[\w.-]+$/),
+                    filter: Joi.string(),
+                    isAppimage: Joi.boolean()
+                }).xor('url', 'github').with('filter', 'github')
             )
         }).validateAsync(JSON.parse(configText)),
-        sourcesWithoutId = config.apps.flatMap(app => app.sources).filter(source => !source.id);
-    if(sourcesWithoutId.length){
-        sourcesWithoutId.forEach(source => source.id = crypto.randomUUID());
+        appsWithoutId = config.apps.filter(app => !app.id);
+    if(appsWithoutId.length){
+        appsWithoutId.forEach(app => app.id = crypto.randomUUID());
         await Deno.writeTextFile(configPath, JSON.stringify(config, null, 4));
     }
     return config;

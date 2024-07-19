@@ -39,14 +39,12 @@ export default async () => {
         new AsciiTable()
             .setHeading('App', 'Package name', 'Package architecture', 'Available version', 'Installed version')
             .addRowMatrix(
-                apps.flatMap(app =>
-                    app.sources.flatMap(source => {
-                        const sourcePackages = packages.filter(({ fileName }) => fileName.startsWith(`${source.id}-`));
-                        if(!sourcePackages.length)
-                            return [[app.name, ' ', ' ', ' ', ' ']];
-                        return sourcePackages.map(packageData => [app.name, packageData.name, packageData.architecture, packageData.version, packageData.installedVersion]);
-                    })
-                )
+                apps.flatMap(app => {
+                    const appPackages = packages.filter(({ fileName }) => fileName.startsWith(`${app.id}-`));
+                    if(!appPackages.length)
+                        return [[app.name, ' ', ' ', ' ', ' ']];
+                    return appPackages.map(packageData => [app.name, packageData.name, packageData.architecture, packageData.version, packageData.installedVersion]);
+                })
             )
             .toString()
     );
