@@ -42,7 +42,7 @@ export const updatePackages = async () => {
                 url =
                     app.url    ? app.url :
                     app.github ? `https://api.github.com/repos/${app.github}/releases/latest` :
-                    undefined,
+                                 undefined,
                 etag = cache[app.id]?.etag;
             let response;
             try {
@@ -65,7 +65,7 @@ export const updatePackages = async () => {
             const isUnmodified =
                 app.url    ? response.status === 304 :
                 app.github ? response.status === 304 || cache[app.id]?.id === response.data['id'] :
-                undefined;
+                             undefined;
             if(isUnmodified)
                 return console.log(`├── Canceled '${app.name}' : unmodified`);
             if(!cache[app.id])
