@@ -9,7 +9,7 @@ import {
 } from 'https://deno.land/std@0.224.0/path/mod.ts';
 
 import dirname from '../dirname.js';
-import appimageToDeb from '../lib/appimageToDeb.js';
+import createDebFromAppimage from '../lib/createDebFromAppimage.js';
 
 import { getConfig } from './getConfig.js';
 
@@ -116,14 +116,12 @@ export const updatePackages = async () => {
             console.log(`├── Downloaded ${appText}\n│   Generating ${app.isAppimage ? 'DEB' : 'package'}`);
             if(app.isAppimage){
                 await new Deno.Command('chmod', { args: ['+x', filePath] }).output();
-                filePath = await appimageToDeb(
-                    filePath,
-                    joinPath(dataPath, `${app.id}-${fileIndex}`),
-                    {
-                        fallbackVersion: file.tagName.match(/^v?([0-9].+)/)?.[1] || file.creationTimestamp / 1000,
-                        bin: app.bin
-                    }
-                );
+                filePath = await createDebFromAppimage({
+                    inputPath: filePath,
+                    outputPath: joinPath(dataPath, `${app.id}-${fileIndex}`),
+                    fallbackVersion: file.tagName.match(/^v?([0-9].+)/)?.[1] || file.creationTimestamp / 1000,
+                    bin: app.bin
+                });
                 console.log(`├── DEB generated for ${appText}\n│   Generating package`);
             }
             const packageData = new TextDecoder().decode(
