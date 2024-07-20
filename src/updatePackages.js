@@ -104,8 +104,11 @@ export const updatePackages = async () => {
                     }))
             );
         return await queue.addAll(files.map((file, fileIndex) => async () => {
-            const appText = `'${app.name}' (file #${fileIndex + 1})`;
-            let filePath = joinPath(dataPath, `${app.id}-${fileIndex}${fileExtension}`);
+            const
+                appText = `'${app.name}' (file #${fileIndex + 1})`,
+                outputPath = joinPath(dataPath, `${app.id}-${fileIndex}`);
+            await Deno.mkdir(outputPath, { recursive: true });
+            let filePath = joinPath(outputPath, `${app.id}-${fileIndex}${fileExtension}`);
             console.log(`├── Downloading ${appText}`);
             try {
                 await Readable.toWeb(await file.getStream()).pipeTo((await Deno.open(filePath, { create: true, write: true })).writable);
@@ -118,7 +121,7 @@ export const updatePackages = async () => {
                 await new Deno.Command('chmod', { args: ['+x', filePath] }).output();
                 filePath = await createDebFromAppimage({
                     inputPath: filePath,
-                    outputPath: joinPath(dataPath, `${app.id}-${fileIndex}`),
+                    outputPath,
                     fallbackVersion: file.tagName.match(/^v?([0-9].+)/)?.[1] || file.creationTimestamp / 1000,
                     bin: app.bin
                 });

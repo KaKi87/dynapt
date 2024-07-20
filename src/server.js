@@ -66,10 +66,6 @@ export const serve = async () => {
     );
 
     fastify.get(
-        '/data/:fileName',
-        async (request, reply) => reply.send(await Deno.readFile(joinPath(dirname, `./data/${request.params.fileName}`)))
-    );
-    fastify.get(
         '/data/:directoryName/:fileName',
         async (request, reply) => reply.send(await Deno.readFile(joinPath(dirname, `./data/${request.params.directoryName}/${request.params.fileName}`)))
     );
