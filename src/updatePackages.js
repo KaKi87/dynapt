@@ -119,12 +119,17 @@ export const updatePackages = async () => {
             console.log(`├── Downloaded ${appText}\n│   Generating ${app.isAppimage ? 'DEB' : 'package'}`);
             if(app.isAppimage){
                 await new Deno.Command('chmod', { args: ['+x', filePath] }).output();
-                filePath = await createDebFromAppimage({
-                    inputPath: filePath,
-                    outputPath,
-                    fallbackVersion: file.tagName.match(/^v?([0-9].+)/)?.[1] || file.creationTimestamp / 1000,
-                    bin: app.bin
-                });
+                try {
+                    filePath = await createDebFromAppimage({
+                        inputPath: filePath,
+                        outputPath,
+                        fallbackVersion: file.tagName?.match(/^v?([0-9].+)/)?.[1] || file.creationTimestamp / 1000,
+                        bin: app.bin
+                    });
+                }
+                catch(error){
+                    return console.error(`├── Failed ${appText} : ${error.satck || error}`);
+                }
                 console.log(`├── DEB generated for ${appText}\n│   Generating package`);
             }
             const packageData = new TextDecoder().decode(
