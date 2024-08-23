@@ -19,15 +19,19 @@ export const getConfig = async () => {
             port: Joi.number().integer().positive().required(),
             concurrency: Joi.number().integer().positive().allow(null),
             apps: Joi.array().items(
-                Joi.object({
-                    name: Joi.string().required(),
-                    id: Joi.string().uuid(),
-                    url: Joi.string().uri({ scheme: 'https' }),
-                    github: Joi.string().regex(/^[\w.-]+\/[\w.-]+$/),
-                    filter: Joi.string(),
-                    isAppimage: Joi.boolean().valid(true),
-                    bin: Joi.string()
-                }).xor('url', 'github').with('filter', 'github').with('bin', 'isAppimage')
+                Joi
+                    .object({
+                        name: Joi.string().required(),
+                        id: Joi.string().uuid(),
+                        url: Joi.string().uri({ scheme: 'https' }),
+                        github: Joi.string().regex(/^[\w.-]+\/[\w.-]+$/),
+                        filter: Joi.string(),
+                        isAppimage: Joi.boolean().valid(true),
+                        bin: Joi.string()
+                    })
+                    .xor('url', 'github')
+                    .with('filter', 'github')
+                    .with('bin', 'isAppimage')
             )
         }).validateAsync(JSON.parse(configText)),
         appsWithoutId = config.apps.filter(app => !app.id);
