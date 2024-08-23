@@ -128,7 +128,7 @@ export const updatePackages = async () => {
                     });
                 }
                 catch(error){
-                    return console.error(`├── Failed ${appText} : ${error.satck || error}`);
+                    return console.error(`├── Failed ${appText} : ${error.stack || error}`);
                 }
                 console.log(`├── DEB generated for ${appText}\n│   Generating package`);
             }
