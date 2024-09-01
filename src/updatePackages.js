@@ -41,7 +41,7 @@ export const updatePackages = async () => {
             const
                 url =
                     app.url    ? app.url :
-                    app.github ? `https://api.github.com/repos/${app.github}/releases/latest` :
+                    app.github ? `https://api.github.com/repos/${app.github.repo}/releases/latest` :
                                  undefined,
                 etag = cache[app.id]?.etag;
             let response;
@@ -86,14 +86,14 @@ export const updatePackages = async () => {
         }
         const
             files = [],
-            fileExtension = app.isAppimage ? '.appimage' : '.deb';
+            fileExtension = app.appimage ? '.appimage' : '.deb';
         if(app.url)
             files.push({ getStream: () => response.data });
         else if(app.github)
             files.push(
                 ...response
                     .data['assets']
-                    .filter(item => item['name'].toLowerCase().endsWith(fileExtension) && (!app.filter || picomatch(app.filter, { nocase: true })(item['name'])))
+                    .filter(item => item['name'].toLowerCase().endsWith(fileExtension) && (!app.github.filter || picomatch(app.github.filter, { nocase: true })(item['name'])))
                     .map(item => ({
                         getStream: async () => (await axios({
                             url: item['browser_download_url'],
@@ -116,15 +116,15 @@ export const updatePackages = async () => {
             catch(error){
                 return console.error(`├── Failed ${appText} : ${error.satck || error}`);
             }
-            console.log(`├── Downloaded ${appText}\n│   Generating ${app.isAppimage ? 'DEB' : 'package'}`);
-            if(app.isAppimage){
+            console.log(`├── Downloaded ${appText}\n│   Generating ${app.appimage ? 'DEB' : 'package'}`);
+            if(app.appimage){
                 await new Deno.Command('chmod', { args: ['+x', filePath] }).output();
                 try {
                     filePath = await createDebFromAppimage({
                         inputPath: filePath,
                         outputPath,
                         fallbackVersion: file.tagName?.match(/^v?([0-9].+)/)?.[1] || file.creationTimestamp / 1000,
-                        bin: app.bin
+                        bin: app.appimage.bin
                     });
                 }
                 catch(error){

@@ -6,7 +6,7 @@ import dirname from '../dirname.js';
 const configPath = joinPath(dirname, './config.json');
 
 export const getConfig = async () => {
-    let configText;
+    let configText, isChanged;
     try {
         configText = await Deno.readTextFile(configPath);
     }
@@ -14,30 +14,33 @@ export const getConfig = async () => {
         console.log('Not configured');
         Deno.exit(1);
     }
-    const
-        config = await Joi.object({
-            port: Joi.number().integer().positive().required(),
-            concurrency: Joi.number().integer().positive().allow(null),
-            apps: Joi.array().items(
-                Joi
-                    .object({
-                        name: Joi.string().required(),
-                        id: Joi.string().uuid(),
-                        url: Joi.string().uri({ scheme: 'https' }),
-                        github: Joi.string().regex(/^[\w.-]+\/[\w.-]+$/),
-                        filter: Joi.string(),
-                        isAppimage: Joi.boolean().valid(true),
-                        bin: Joi.string()
-                    })
-                    .xor('url', 'github')
-                    .with('filter', 'github')
-                    .with('bin', 'isAppimage')
-            )
-        }).validateAsync(JSON.parse(configText)),
-        appsWithoutId = config.apps.filter(app => !app.id);
-    if(appsWithoutId.length){
-        appsWithoutId.forEach(app => app.id = crypto.randomUUID());
+    const config = await Joi.object({
+        port: Joi.number().integer().positive().required(),
+        concurrency: Joi.number().integer().positive().allow(null),
+        apps: Joi.array().items(
+            Joi
+                .object({
+                    name: Joi.string().required(),
+                    id: Joi.string().uuid().default(() => {
+                        isChanged = true;
+                        return crypto.randomUUID();
+                    }),
+                    url: Joi.string().uri({ scheme: 'https' }),
+                    github: Joi.object({
+                        repo: Joi.string().regex(/^[\w.-]+\/[\w.-]+$/).required(),
+                        filter: Joi.string()
+                    }),
+                    appimage: [
+                        Joi.boolean().valid(true),
+                        Joi.object({
+                            bin: Joi.string()
+                        }).min(1)
+                    ]
+                })
+                .xor('url', 'github')
+        )
+    }).validateAsync(JSON.parse(configText));
+    if(isChanged)
         await Deno.writeTextFile(configPath, JSON.stringify(config, null, 4));
-    }
     return config;
 };
