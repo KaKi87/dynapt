@@ -34,6 +34,7 @@ program
     .command('clean')
     .description('Clean cache')
     .action(async () => {
+        // Wildcard doesn't work without bash.
         await new Deno.Command('bash', { args: ['-c', 'rm -r ./cache.json ./data/*'], cwd: dirname }).output();
         console.log('✓ Cache cleaned');
     });
