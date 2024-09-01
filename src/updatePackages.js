@@ -143,8 +143,22 @@ export const updatePackages = async () => {
             return packageData;
         }));
     }));
+    const packagesData = packages.join('').replaceAll(/^(Filename: ).+(data\/.+)/gm, '$1$2');
+    await Deno.writeTextFile(joinPath(dataPath, 'Packages'), packagesData);
+    const releaseData = new TextDecoder().decode(
+        (await new Deno.Command(
+            'apt-ftparchive',
+            {
+                args: ['release', '.'],
+                cwd: dataPath
+            }
+        ).output()).stdout
+    );
     await Deno.writeTextFile(cachePath, JSON.stringify(cache, null, 4));
     const t2 = Date.now();
     console.log(`└── Completed in ${t2 - t1}ms`);
-    return packages.join('').replaceAll(/^(Filename: ).+(data\/.+)/gm, '$1$2');
+    return {
+        packagesData,
+        releaseData
+    };
 };

@@ -55,13 +55,24 @@ export const serve = async () => {
     fastify.get(
         '/Packages',
         async () => {
-            if(updatingPackages)
-                return updatingPackages;
-            updatingPackages = updatePackages();
-            const result = await updatingPackages;
+            if(!updatingPackages)
+                updatingPackages = updatePackages();
+            const { packagesData } = await updatingPackages;
             clearTimeout(updatingPackagesTimeout);
             updatingPackagesTimeout = setTimeout(() => updatingPackages = undefined, 60000);
-            return result;
+            return packagesData;
+        }
+    );
+
+    fastify.get(
+        '/Release',
+        async () => {
+            if(!updatingPackages)
+                updatingPackages = updatePackages();
+            const { releaseData } = await updatingPackages;
+            clearTimeout(updatingPackagesTimeout);
+            updatingPackagesTimeout = setTimeout(() => updatingPackages = undefined, 60000);
+            return releaseData;
         }
     );
 
