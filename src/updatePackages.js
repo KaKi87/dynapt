@@ -68,11 +68,6 @@ export const updatePackages = async () => {
                              undefined;
             if(isUnmodified)
                 return console.log(`├── Canceled '${app.name}' : unmodified`);
-            if(!cache[app.id])
-                cache[app.id] = {};
-            cache[app.id].etag = response.headers['etag'];
-            if(app.github)
-                cache[app.id].id = response.data['id'];
             console.log(`├── Fetched '${app.name}'`);
             return response;
         });
@@ -140,6 +135,11 @@ export const updatePackages = async () => {
             );
             await Deno.writeTextFile(joinPath(dataPath, `${app.id}-${fileIndex}.package`), packageData);
             console.log(`├── Package generated for ${appText}`);
+            if(!cache[app.id])
+                cache[app.id] = {};
+            cache[app.id].etag = response.headers['etag'];
+            if(app.github)
+                cache[app.id].id = response.data['id'];
             return packageData;
         }));
     }));
