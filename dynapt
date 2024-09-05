@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+
+. ./permissions.sh
+
+deno run \
+    --no-prompt \
+    --allow-sys=$allow_sys \
+    --allow-env=$allow_env \
+    --allow-run=$allow_run \
+    --allow-read=. \
+    --allow-write=. \
+    --allow-net \
+    main.js \
+    "$@"

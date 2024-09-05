@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+. ./permissions.sh
+
 tag=$(git tag --points-at HEAD)
 hash="0.0.0-dev.$(git rev-parse --short HEAD)"
 version=${tag:-$hash}
@@ -30,12 +32,18 @@ for arch in 'amd64' 'arm64'; do
   echo -e $package > $deb_path/DEBIAN/control
 
   deno compile \
-    -A \
+    --no-prompt \
+    --allow-sys=$allow_sys \
+    --allow-env=$allow_env \
+    --allow-run=$allow_run \
+    --allow-read \
+    --allow-write \
+    --allow-net \
     --target "$target" \
     -o build/$filename \
     ./main.js \
     --is-compiled \
-    --set-version="$arch $version" # TODO restrict permissions
+    --set-version="$arch $version"
 
   cp build/$filename $deb_path/opt/dynapt/$filename
   bash -c "cd $deb_path/usr/bin && ln -s ../../opt/dynapt/$filename ./dynapt"
