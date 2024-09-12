@@ -35,7 +35,7 @@ export const updatePackages = async () => {
     catch {
         cache = {}
     }
-    const packages = await Promise.all(apps.map(async app => {
+    const packagesData = (await Promise.all(apps.map(async app => {
         const response = await queue.add(async () => {
             console.log(`├── Fetching '${app.name}'`);
             const
@@ -101,9 +101,10 @@ export const updatePackages = async () => {
         return await queue.addAll(files.map((file, fileIndex) => async () => {
             const
                 appText = `'${app.name}' (file #${fileIndex + 1})`,
-                outputPath = joinPath(dataPath, `${app.id}-${fileIndex}`);
+                fileBaseName = `${app.id}-${fileIndex}`,
+                outputPath = joinPath(dataPath, fileBaseName);
             await Deno.mkdir(outputPath, { recursive: true });
-            let filePath = joinPath(outputPath, `${app.id}-${fileIndex}${fileExtension}`);
+            let filePath = joinPath(outputPath, `${fileBaseName}${fileExtension}`);
             console.log(`├── Downloading ${appText}`);
             try {
                 await Readable.toWeb(await file.getStream()).pipeTo((await Deno.open(filePath, { create: true, write: true })).writable);
@@ -130,10 +131,13 @@ export const updatePackages = async () => {
             const packageData = new TextDecoder().decode(
                 (await new Deno.Command(
                     'dpkg-scanpackages',
-                    { args: [filePath] }
+                    {
+                        args: [`./data/${fileBaseName}`],
+                        cwd: dirname
+                    }
                 ).output()).stdout
             );
-            await Deno.writeTextFile(joinPath(dataPath, `${app.id}-${fileIndex}.package`), packageData);
+            await Deno.writeTextFile(joinPath(dataPath, `${fileBaseName}.package`), packageData);
             console.log(`├── Package generated for ${appText}`);
             if(!cache[app.id])
                 cache[app.id] = {};
@@ -142,8 +146,7 @@ export const updatePackages = async () => {
                 cache[app.id].id = response.data['id'];
             return packageData;
         }));
-    }));
-    const packagesData = packages.join('').replaceAll(/^(Filename: ).+(data\/.+)/gm, '$1$2');
+    }))).join('');
     await Deno.writeTextFile(joinPath(dataPath, 'Packages'), packagesData);
     const releaseData = new TextDecoder().decode(
         (await new Deno.Command(
