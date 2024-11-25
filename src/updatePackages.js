@@ -136,7 +136,7 @@ export const updatePackages = async () => {
                         cwd: dirname
                     }
                 ).output()).stdout
-            );
+            ).replace(/^(Filename: ).+(data\/.+)/m, '$1$2');
             await Deno.writeTextFile(joinPath(dataPath, `${fileBaseName}.package`), packageData);
             console.log(`├── Package generated for ${appText}`);
             if(!cache[app.id])
