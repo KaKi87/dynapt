@@ -4,6 +4,7 @@ import { serve } from './src/server.js';
 import dirname from './dirname.js';
 import list from './src/list.js';
 import { updatePackages } from './src/updatePackages.js';
+import extractAppimage from './lib/extractAppimage.js';
 
 const version = _ => console.log(`dynapt ${program.opts().setVersion}`);
 
@@ -48,5 +49,20 @@ program
     .command('update')
     .description('Update packages')
     .action(updatePackages);
+
+{
+    const _ = program.command('dev', { hidden: true });
+    _
+        .command('extract-appimage')
+        .argument('<inputPath>')
+        .argument('[patterns...]')
+        .action(async (
+            inputPath,
+            patterns
+        ) => extractAppimage({
+            inputPath,
+            patterns: patterns.length ? patterns : undefined
+        }));
+}
 
 program.parse();
