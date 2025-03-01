@@ -11,3 +11,6 @@ allow_run+=",apt"
 allow_run+=",chmod"
 allow_run+=",dpkg-scanpackages"
 allow_run+=",apt-ftparchive"
+
+allow_import="deno.land"
+allow_import+=",git.kaki87.net"

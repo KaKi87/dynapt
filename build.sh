@@ -36,6 +36,7 @@ for arch in 'amd64' 'arm64'; do
     --allow-sys=$allow_sys \
     --allow-env=$allow_env \
     --allow-run=$allow_run \
+    --allow-import=$allow_import \
     --allow-read \
     --allow-write \
     --allow-net \

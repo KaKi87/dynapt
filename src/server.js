@@ -1,5 +1,6 @@
 import { join as joinPath } from 'https://deno.land/std@0.224.0/path/mod.ts';
 import createFastify from 'npm:fastify@^4';
+import { pipe } from 'https://git.kaki87.net/KaKi87/pipeline-ish/raw/branch/master/main.js';
 
 import dirname from '../dirname.js';
 import { getConfig } from '../src/getConfig.js';
@@ -78,7 +79,11 @@ export const serve = async () => {
 
     fastify.get(
         '/data/:directoryName/:fileName',
-        async (request, reply) => reply.send(await Deno.readFile(joinPath(dirname, `./data/${request.params.directoryName}/${request.params.fileName}`)))
+        (request, reply) => pipe(
+            joinPath(dirname, `./data/${request.params.directoryName}/${request.params.fileName}`),
+            Deno.readFile,
+            _ => reply.send(_)
+        )
     );
 
     await fastify.listen({ port });
