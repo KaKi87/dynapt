@@ -92,7 +92,11 @@ export const updatePackages = async () => {
             files.push(
                 ...response
                     .data['assets']
-                    .filter(item => item['name'].toLowerCase().endsWith(fileExtension) && (!app.github.filter || picomatch(app.github.filter, { nocase: true })(item['name'])))
+                    .filter(item =>
+                        item['name'].toLowerCase().endsWith(fileExtension)
+                        &&
+                        (!app.github.filter || picomatch(app.github.filter, { nocase: true })(item['name']))
+                    )
                     .map(item => ({
                         getStream: async () => (await axios({
                             url: item['browser_download_url'],
