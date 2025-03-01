@@ -1,12 +1,12 @@
 import { Readable } from 'node:stream';
 
+import {
+    join as joinPath
+} from 'https://deno.land/std@0.224.0/path/mod.ts';
 import { exists } from 'https://deno.land/std@0.224.0/fs/mod.ts';
 import PQueue from 'npm:p-queue@^8';
 import axios from 'npm:axios@^1.7.2';
 import picomatch from 'npm:picomatch@^4.0.2';
-import {
-    join as joinPath
-} from 'https://deno.land/std@0.224.0/path/mod.ts';
 
 import dirname from '../dirname.js';
 import createDebFromAppimage from '../lib/createDebFromAppimage.js';
