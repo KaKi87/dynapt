@@ -30,11 +30,10 @@ export const updatePackages = async () => {
         queue = new PQueue({ ...concurrency ? { concurrency } : {} });
     let cache;
     try {
-        cache = JSON.parse(await Deno.readTextFile(cachePath));
+        cache = await Deno.readTextFile(cachePath);
     }
-    catch {
-        cache = {}
-    }
+    catch {}
+    cache = cache ? JSON.parse(cache) : {};
     const packagesData = (await Promise.all(apps.map(async app => {
         const response = await queue.add(async () => {
             console.log(`├── Fetching '${app.name}'`);
