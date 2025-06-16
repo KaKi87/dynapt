@@ -39,10 +39,9 @@ export const updatePackages = async () => {
         const response = await queue.add(async () => {
             console.log(`├── Fetching '${app.name}'`);
             const
-                url =
-                    app.url    ? app.url :
-                    app.github ? `https://api.github.com/repos/${app.github.repo}/releases/latest` :
-                                 undefined,
+                url = app.url    ? app.url
+                    : app.github ? `https://api.github.com/repos/${app.github.repo}/releases/latest`
+                                 : undefined,
                 etag = cache[app.id]?.etag;
             let response;
             try {
@@ -62,10 +61,9 @@ export const updatePackages = async () => {
             catch(error){
                 return console.error(`├── Failed '${app.name}' : ${error.satck || error}`);
             }
-            const isUnmodified =
-                app.url    ? response.status === 304 :
-                app.github ? response.status === 304 || cache[app.id]?.id === response.data['id'] :
-                             undefined;
+            const isUnmodified = app.url    ? response.status === 304
+                               : app.github ? response.status === 304 || cache[app.id]?.id === response.data['id']
+                                            : undefined;
             if(isUnmodified)
                 return console.log(`├── Canceled '${app.name}' : unmodified`);
             console.log(`├── Fetched '${app.name}'`);
