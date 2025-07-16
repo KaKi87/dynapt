@@ -75,7 +75,7 @@ export const updatePackages = async () => {
                     await Promise
                         .resolve(joinPath(dataPath, item.name))
                         .then(Deno.readTextFile)
-                        .then(packages.push);
+                        .then(_ => packages.push(_));
             }
             return packages.join('');
         }
