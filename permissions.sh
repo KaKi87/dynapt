@@ -2,6 +2,7 @@ allow_sys="hostname"
 
 allow_env="NODE_EXTRA_CA_CERTS"
 allow_env+=",NODE_V8_COVERAGE"
+allow_env+=",V8_COVERAGE"
 allow_env+=",npm_config_no_proxy"
 allow_env+=",NPM_CONFIG_NO_PROXY"
 allow_env+=",no_proxy"
