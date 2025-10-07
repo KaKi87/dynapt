@@ -104,9 +104,9 @@ export const updatePackages = async () => {
             );
         return await queue.addAll(files.map((file, fileIndex) => async () => {
             const
-                appText = `'${app.name}' (file #${fileIndex + 1})`,
                 fileBaseName = `${app.id}-${fileIndex}`,
-                outputPath = joinPath(dataPath, fileBaseName);
+                outputPath = joinPath(dataPath, fileBaseName),
+                appText = `'${app.name}' (file #${fileIndex + 1})`;
             await Deno.mkdir(outputPath, { recursive: true });
             let filePath = joinPath(outputPath, `${fileBaseName}${fileExtension}`);
             console.log(`├── Downloading ${appText}`);
