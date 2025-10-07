@@ -2,6 +2,7 @@ import { join as joinPath } from 'https://deno.land/std@0.224.0/path/mod.ts';
 import Joi from 'npm:joi@^17';
 
 import dirname from '../dirname.js';
+import Loxer from '../lib/loxer.js';
 
 const configPath = joinPath(dirname, './config.json');
 
@@ -11,7 +12,7 @@ export const getConfig = async () => {
         configText = await Deno.readTextFile(configPath);
     }
     catch {
-        console.log('Not configured');
+        Loxer.log('Not configured');
         Deno.exit(1);
     }
     const config = await Promise

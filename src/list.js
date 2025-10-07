@@ -3,6 +3,7 @@ import AsciiTable from 'npm:ascii-table@0.0.9';
 
 import dirname from '../dirname.js';
 import { getConfig } from './getConfig.js';
+import Loxer from '../lib/loxer.js';
 
 const dataPath = joinPath(dirname, './data');
 
@@ -46,7 +47,7 @@ export default async () => {
             packageData.installedVersion = version;
     }
 
-    console.log(
+    Loxer.log(
         new AsciiTable()
             .setHeading('App', 'Package name', 'Package architecture', 'Available version', 'Installed version')
             .addRowMatrix(

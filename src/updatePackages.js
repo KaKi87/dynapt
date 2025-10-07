@@ -9,6 +9,7 @@ import axios from 'npm:axios@^1.7.2';
 import picomatch from 'npm:picomatch@^4.0.2';
 
 import dirname from '../dirname.js';
+import Loxer from '../lib/loxer.js';
 import createDebFromAppimage from '../lib/createDebFromAppimage.js';
 
 import { getConfig } from './getConfig.js';
@@ -18,11 +19,10 @@ const
     cachePath = joinPath(dirname, './cache.json');
 
 export const updatePackages = async () => {
-    console.log('· Updating packages');
+    const packagesUpdateLogger = Loxer.open('Updating packages');
     if(!await exists(dataPath))
         await Deno.mkdir(dataPath);
     const
-        t1 = Date.now(),
         {
             concurrency,
             apps
@@ -36,8 +36,8 @@ export const updatePackages = async () => {
     cache = cache ? JSON.parse(cache) : {};
     const packagesData = (await Promise.all(apps.map(async app => {
         const response = await queue.add(async () => {
-            console.log(`├── Fetching '${app.name}'`);
             const
+                packageFetchLogger = Loxer.open(`Fetching '${app.name}'`),
                 url = app.url    ? app.url
                     : app.github ? `https://api.github.com/repos/${app.github.repo}/releases/latest`
                                  : undefined,
@@ -58,14 +58,15 @@ export const updatePackages = async () => {
                 });
             }
             catch(error){
-                return console.error(`├── Failed '${app.name}' : ${error.satck || error}`);
+                packageFetchLogger.error(error);
+                return packageFetchLogger.close(`Failed to fetch '${app.name}'`);
             }
             const isUnmodified = app.url    ? response.status === 304
                                : app.github ? response.status === 304 || cache[app.id]?.id === response.data['id']
                                             : undefined;
             if(isUnmodified)
-                return console.log(`├── Canceled '${app.name}' : unmodified`);
-            console.log(`├── Fetched '${app.name}'`);
+                return packageFetchLogger.close(`Canceled fetching '${app.name}' : unmodified`);
+            packageFetchLogger.close(`Fetched '${app.name}'`);
             return response;
         });
         if(!response){
@@ -104,12 +105,12 @@ export const updatePackages = async () => {
             );
         return await queue.addAll(files.map((file, fileIndex) => async () => {
             const
+                packageDownloadLogger = Loxer.open(`Downloading '${app.name}'`),
                 fileBaseName = `${app.id}-${fileIndex}`,
                 outputPath = joinPath(dataPath, fileBaseName),
                 appText = `'${app.name}' (file #${fileIndex + 1})`;
             await Deno.mkdir(outputPath, { recursive: true });
             let filePath = joinPath(outputPath, `${fileBaseName}${fileExtension}`);
-            console.log(`├── Downloading ${appText}`);
             try {
                 const fileStream = await Promise
                     .resolve(file.getStream())
@@ -120,9 +121,11 @@ export const updatePackages = async () => {
                     .then(_ => fileStream.pipeTo(_));
             }
             catch(error){
-                return console.error(`├── Failed ${appText} : ${error.satck || error}`);
+                packageDownloadLogger.error(error);
+                return packageDownloadLogger.close(`Failed to download '${app.name}'`);
             }
-            console.log(`├── Downloaded ${appText}\n│   Generating ${app.appimage ? 'DEB' : 'package'}`);
+            packageDownloadLogger.add(`Downloaded '${app.name}'`);
+            packageDownloadLogger.add(`Generating ${app.appimage ? 'DEB' : 'package'}`);
             if(app.appimage){
                 await new Deno.Command('chmod', { args: ['+x', filePath] }).output();
                 try {
@@ -134,9 +137,11 @@ export const updatePackages = async () => {
                     });
                 }
                 catch(error){
-                    return console.error(`├── Failed ${appText} : ${error.stack || error}`);
+                    packageDownloadLogger.error(error);
+                    return packageDownloadLogger.close(`Failed to generate DEB for ${appText}`);
                 }
-                console.log(`├── DEB generated for ${appText}\n│   Generating package`);
+                packageDownloadLogger.add(`DEB generated for ${appText}`);
+                packageDownloadLogger.add(`Generating package`);
             }
             const packageData = await Promise
                 .resolve(
@@ -155,7 +160,7 @@ export const updatePackages = async () => {
             await Promise
                 .resolve(joinPath(dataPath, `${fileBaseName}.package`))
                 .then(_ => Deno.writeTextFile(_, packageData));
-            console.log(`├── Package generated for ${appText}`);
+            packageDownloadLogger.close(`Package generated for ${appText}`);
             if(!cache[app.id])
                 cache[app.id] = {};
             cache[app.id].etag = response.headers['etag'];
@@ -183,8 +188,7 @@ export const updatePackages = async () => {
     await Promise
         .resolve(JSON.stringify(cache, null, 4))
         .then(_ => Deno.writeTextFile(cachePath, _));
-    const t2 = Date.now();
-    console.log(`└── Completed in ${t2 - t1}ms`);
+    packagesUpdateLogger.close('Updated packages');
     return {
         packagesData,
         releaseData

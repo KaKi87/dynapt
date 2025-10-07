@@ -1,6 +1,8 @@
 import { join as joinPath } from 'https://deno.land/std@0.224.0/path/mod.ts';
+import stripAnsi from 'npm:strip-ansi';
 import createFastify from 'npm:fastify@^4';
 
+import Loxer from '../lib/loxer.js';
 import dirname from '../dirname.js';
 import { getConfig } from './getConfig.js';
 import { updatePackages } from './updatePackages.js';
@@ -8,9 +10,9 @@ import { updatePackages } from './updatePackages.js';
 export const serve = async () => {
     {
         const
-            prependMetadata = (message, isError) => {
-                const metadata = `${isError ? '[!]' : '   '} [${new Date().toLocaleString()}] `;
-                return `${metadata}${(message?.stack || message)?.toString().split('\n').join(`\n${' '.repeat(metadata.length)}`)}`;
+            prependTimestamp = (message) => {
+                const metadata = `[${new Date().toLocaleString()}] `;
+                return `${metadata}${message}`;
             },
             consoleLog = console.log,
             consoleError = console.error,
@@ -23,15 +25,15 @@ export const serve = async () => {
                 }
             );
         console.log = message => {
-            message = prependMetadata(message);
+            message = prependTimestamp(message);
             consoleLog(message);
-            writeLogFile(message);
+            writeLogFile(stripAnsi(message));
         };
         console.error = message => {
             if(message === 'Not implemented: Server.setTimeout()') return;
-            message = prependMetadata(message, true);
+            message = prependTimestamp(message);
             consoleError(message);
-            writeLogFile(message);
+            writeLogFile(stripAnsi(message));
         };
     }
 
@@ -42,11 +44,11 @@ export const serve = async () => {
         fastify = createFastify();
 
     fastify.addHook('preHandler', (request, _, done) => {
-        console.log(`${request.method} ${request.url}`);
+        Loxer.module('fastify').log(`${request.method} ${request.url}`);
         done();
     });
     fastify.setErrorHandler((error, _, reply) => {
-        console.error(error);
+        Loxer.module('fastify').error(error);
         reply.status(500).send();
     });
 
@@ -85,5 +87,5 @@ export const serve = async () => {
     );
 
     await fastify.listen({ port });
-    console.log(`Listening to localhost:${port}`);
+    Loxer.module('fastify').log(`Listening to localhost:${port}`);
 };
