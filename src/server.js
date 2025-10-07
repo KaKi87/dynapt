@@ -2,8 +2,8 @@ import { join as joinPath } from 'https://deno.land/std@0.224.0/path/mod.ts';
 import createFastify from 'npm:fastify@^4';
 
 import dirname from '../dirname.js';
-import { getConfig } from '../src/getConfig.js';
-import { updatePackages } from '../src/updatePackages.js';
+import { getConfig } from './getConfig.js';
+import { updatePackages } from './updatePackages.js';
 
 export const serve = async () => {
     {
