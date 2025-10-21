@@ -6,6 +6,7 @@ import {
 import { exists } from 'https://deno.land/std@0.224.0/fs/mod.ts';
 import PQueue from 'npm:p-queue@^8';
 import axios from 'npm:axios@^1.7.2';
+import dayjs from 'npm:dayjs@^1.11';
 import picomatch from 'npm:picomatch@^4.0.2';
 
 import dirname from '../dirname.js';
@@ -84,7 +85,10 @@ export const updatePackages = async () => {
             files = [],
             fileExtension = app.appimage ? '.appimage' : '.deb';
         if(app.url)
-            files.push({ getStream: () => response.data });
+            files.push({
+                getStream: () => response.data,
+                creationTimestamp: dayjs(response.headers['last-modified']).unix()
+            });
         else if(app.github)
             files.push(
                 ...response
