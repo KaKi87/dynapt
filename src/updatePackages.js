@@ -40,7 +40,7 @@ export const updatePackages = async () => {
             const
                 packageFetchLogger = Loxer.open(`Fetching '${app.name}'`),
                 url = app.url    ? app.url
-                    : app.github ? `https://api.github.com/repos/${app.github.repo}/releases/latest`
+                    : app.github ? `https://api.github.com/repos/${app.github.repo}/releases${app.github.prerelease ? '?per_page=1' : '/latest'}`
                                  : undefined,
                 etag = cache[app.id]?.etag;
             let response;
@@ -62,6 +62,8 @@ export const updatePackages = async () => {
                 packageFetchLogger.error(error);
                 return packageFetchLogger.close(`Failed to fetch '${app.name}'`);
             }
+            if(Array.isArray(response.data))
+                response.data = response.data[0];
             const isUnmodified = app.url    ? response.status === 304
                                : app.github ? response.status === 304 || cache[app.id]?.id === response.data['id']
                                             : undefined;
@@ -140,7 +142,7 @@ export const updatePackages = async () => {
                         bin: app.appimage.bin
                     });
                 }
-                catch(error){
+                catch (error) {
                     packageDownloadLogger.error(error);
                     return packageDownloadLogger.close(`Failed to generate DEB for ${appText}`);
                 }
@@ -165,10 +167,10 @@ export const updatePackages = async () => {
                 .resolve(joinPath(dataPath, `${fileBaseName}.package`))
                 .then(_ => Deno.writeTextFile(_, packageData));
             packageDownloadLogger.close(`Package generated for ${appText}`);
-            if(!cache[app.id])
+            if (!cache[app.id])
                 cache[app.id] = {};
             cache[app.id].etag = response.headers['etag'];
-            if(app.github)
+            if (app.github)
                 cache[app.id].id = response.data['id'];
             return packageData;
         }));

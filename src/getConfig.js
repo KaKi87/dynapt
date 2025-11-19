@@ -34,7 +34,8 @@ export const getConfig = async () => {
                                 url: Joi.string().uri({ scheme: 'https' }),
                                 github: Joi.object({
                                     repo: Joi.string().regex(/^[\w.-]+\/[\w.-]+$/).required(),
-                                    filter: Joi.string()
+                                    filter: Joi.string(),
+                                    prerelease: Joi.boolean()
                                 }),
                                 appimage: [
                                     Joi.boolean().valid(true),
