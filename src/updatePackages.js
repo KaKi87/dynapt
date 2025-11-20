@@ -52,15 +52,15 @@ export const updatePackages = async () => {
             let url = app.url    ? app.url
                     : app.github ? `https://api.github.com/repos/${app.github.repo}/releases${app.github.prerelease ? '?per_page=1' : '/latest'}`
                                  : undefined;
-            if(app.jq){
-                packageFetchLogger.add(`Applying jq filter on '${app.name}'`);
-                url = await Promise
-                    .resolve(axios(url))
-                    .then(({ data }) => jq.json(data, app.jq));
-                packageFetchLogger.add(`Applied jq filter on '${app.name}'`);
-            }
             let response;
             try {
+                if(app.jq){
+                    packageFetchLogger.add(`Applying jq filter on '${app.name}'`);
+                    url = await Promise
+                        .resolve(axios(url))
+                        .then(({ data }) => jq.json(data, app.jq));
+                    packageFetchLogger.add(`Applied jq filter on '${app.name}'`);
+                }
                 response = await axios({
                     url,
                     headers: {
