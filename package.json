@@ -1,25 +1,28 @@
 {
-  "name": "dynapt",
-  "private": true,
-  "devDependencies": {
-    "@types/bun": "latest"
-  },
-  "peerDependencies": {
-    "typescript": "^5"
-  },
-  "dependencies": {
-    "ascii-table": "^0.0.9",
-    "axios": "^1.13.2",
-    "commander": "^14.0.2",
-    "dayjs": "^1.11.19",
-    "dedent": "^1.7.0",
-    "fastify": "^5.6.2",
-    "joi": "^18.0.2",
-    "jq-wasm": "^1.1.0-jq-1.8.1",
-    "loxer": "^2.0.0",
-    "p-queue": "^9.0.1",
-    "picomatch": "^4.0.3",
-    "readelf.js": "^1.1.4",
-    "strip-ansi": "^7.1.2"
-  }
+    "name": "dynapt",
+    "private": true,
+    "devDependencies": {
+        "@types/bun": "latest"
+    },
+    "peerDependencies": {
+        "typescript": "^5"
+    },
+    "dependencies": {
+        "ascii-table": "^0.0.9",
+        "axios": "^1.13.2",
+        "commander": "^14.0.2",
+        "dayjs": "^1.11.19",
+        "dedent": "^1.7.0",
+        "fastify": "^5.6.2",
+        "joi": "^18.0.2",
+        "jq-wasm": "^1.1.0-jq-1.8.1",
+        "loxer": "^2.0.0",
+        "p-queue": "^9.0.1",
+        "picomatch": "^4.0.3",
+        "readelf.js": "^1.1.4",
+        "strip-ansi": "^7.1.2"
+    },
+    "scripts": {
+        "build": "./build.sh"
+    }
 }
