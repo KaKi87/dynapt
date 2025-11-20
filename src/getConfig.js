@@ -32,6 +32,7 @@ export const getConfig = async () => {
                                     return crypto.randomUUID();
                                 }),
                                 url: Joi.string().uri({ scheme: 'https' }),
+                                jq: Joi.string(),
                                 github: Joi.object({
                                     repo: Joi.string().regex(/^[\w.-]+\/[\w.-]+$/).required(),
                                     filter: Joi.string(),
@@ -45,6 +46,7 @@ export const getConfig = async () => {
                                 ]
                             })
                             .xor('url', 'github')
+                            .with('jq', 'url')
                     )
                 })
                 .validateAsync(_)

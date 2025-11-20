@@ -29,3 +29,4 @@ allow_run+=",apt-ftparchive"
 
 allow_import="deno.land"
 allow_import+=",git.kaki87.net"
+allow_import+=",esm.sh"

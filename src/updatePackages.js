@@ -6,6 +6,7 @@ import {
 import { exists } from 'https://deno.land/std@0.224.0/fs/mod.ts';
 import PQueue from 'npm:p-queue@^8';
 import axios from 'npm:axios@^1.7.2';
+import jq from 'https://esm.sh/jq-wasm';
 import dayjs from 'npm:dayjs@^1.11';
 import picomatch from 'npm:picomatch@^4.0.2';
 
@@ -39,10 +40,17 @@ export const updatePackages = async () => {
         const response = await queue.add(async () => {
             const
                 packageFetchLogger = Loxer.open(`Fetching '${app.name}'`),
-                url = app.url    ? app.url
-                    : app.github ? `https://api.github.com/repos/${app.github.repo}/releases${app.github.prerelease ? '?per_page=1' : '/latest'}`
-                                 : undefined,
                 etag = cache[app.id]?.etag;
+            let url = app.url    ? app.url
+                    : app.github ? `https://api.github.com/repos/${app.github.repo}/releases${app.github.prerelease ? '?per_page=1' : '/latest'}`
+                                 : undefined;
+            if(app.jq){
+                packageFetchLogger.add(`Applying jq filter on '${app.name}'`);
+                url = await Promise
+                    .resolve(axios(url))
+                    .then(({ data }) => jq.json(data, app.jq));
+                packageFetchLogger.add(`Applied jq filter on '${app.name}'`);
+            }
             let response;
             try {
                 response = await axios({
