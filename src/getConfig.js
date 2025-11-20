@@ -1,5 +1,10 @@
-import { join as joinPath } from 'https://deno.land/std@0.224.0/path/mod.ts';
-import Joi from 'npm:joi@^17';
+import { join as joinPath } from 'node:path';
+import {
+    readFile,
+    writeFile
+} from 'node:fs/promises';
+
+import Joi from 'joi';
 
 import dirname from '../dirname.js';
 import Loxer from '../lib/loxer.js';
@@ -9,11 +14,11 @@ const configPath = joinPath(dirname, './config.json');
 export const getConfig = async () => {
     let configText, isChanged;
     try {
-        configText = await Deno.readTextFile(configPath);
+        configText = await readFile(configPath, 'utf8');
     }
     catch {
         Loxer.log('Not configured');
-        Deno.exit(1);
+        process.exit(1);
     }
     const config = await Promise
         .resolve(configText)
@@ -55,6 +60,6 @@ export const getConfig = async () => {
     if(isChanged)
         await Promise
             .resolve(JSON.stringify(config, null, 4))
-            .then(_ => Deno.writeTextFile(configPath, _));
+            .then(_ => writeFile(configPath, _));
     return config;
 };

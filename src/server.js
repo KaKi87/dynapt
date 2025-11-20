@@ -1,6 +1,11 @@
-import { join as joinPath } from 'https://deno.land/std@0.224.0/path/mod.ts';
-import stripAnsi from 'npm:strip-ansi';
-import createFastify from 'npm:fastify@^4';
+import { join as joinPath } from 'node:path';
+import {
+    appendFile,
+    readFile
+} from 'node:fs/promises';
+
+import stripAnsi from 'strip-ansi';
+import createFastify from 'fastify';
 
 import Loxer from '../lib/loxer.js';
 import dirname from '../dirname.js';
@@ -16,13 +21,9 @@ export const serve = async () => {
             },
             consoleLog = console.log,
             consoleError = console.error,
-            writeLogFile = message => Deno.writeTextFile(
+            writeLogFile = message => appendFile(
                 joinPath(dirname, './dynapt.log'),
-                `${message}\n`,
-                {
-                    create: true,
-                    append: true
-                }
+                `${message}\n`
             );
         console.log = message => {
             message = prependTimestamp(message);
@@ -82,7 +83,7 @@ export const serve = async () => {
         '/data/:directoryName/:fileName',
         (request, reply) => Promise
             .resolve(joinPath(dirname, `./data/${request.params.directoryName}/${request.params.fileName}`))
-            .then(_ => Deno.readFile(_))
+            .then(_ => readFile(_))
             .then(_ => reply.send(_))
     );
 

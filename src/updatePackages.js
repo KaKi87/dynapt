@@ -1,14 +1,21 @@
-import { Readable } from 'node:stream';
-
+import { createWriteStream } from 'node:fs';
+import { pipeline } from 'node:stream/promises';
 import {
     join as joinPath
-} from 'https://deno.land/std@0.224.0/path/mod.ts';
-import { exists } from 'https://deno.land/std@0.224.0/fs/mod.ts';
-import PQueue from 'npm:p-queue@^8';
-import axios from 'npm:axios@^1.7.2';
-import jq from 'https://esm.sh/jq-wasm';
-import dayjs from 'npm:dayjs@^1.11';
-import picomatch from 'npm:picomatch@^4.0.2';
+} from 'node:path';
+import {
+    exists,
+    mkdir,
+    readFile,
+    readdir,
+    writeFile
+} from 'node:fs/promises';
+
+import PQueue from 'p-queue';
+import axios from 'axios';
+import jq from 'jq-wasm';
+import dayjs from 'dayjs';
+import picomatch from 'picomatch';
 
 import dirname from '../dirname.js';
 import Loxer from '../lib/loxer.js';
@@ -22,18 +29,18 @@ const
 
 export const updatePackages = async () => {
     const packagesUpdateLogger = Loxer.open('Updating packages');
-    if(!await exists(dataPath))
-        await Deno.mkdir(dataPath);
+    if(!await exists(dataPath).catch(() => false))
+        await mkdir(dataPath);
     const
         {
             concurrency,
             apps,
-            githubAccessToken
+            githubAccessToken = process.env.GITHUB_ACCESS_TOKEN
         } = await getConfig(),
         queue = new PQueue({ ...concurrency ? { concurrency } : {} });
     let cache;
     try {
-        cache = await Deno.readTextFile(cachePath);
+        cache = await readFile(cachePath, 'utf8');
     }
     catch {}
     cache = cache ? JSON.parse(cache) : {};
@@ -86,11 +93,11 @@ export const updatePackages = async () => {
         });
         if(!response){
             const packages = [];
-            for await (const item of Deno.readDir(dataPath)){
-                if(item.isFile && item.name.startsWith(`${app.id}-`) && item.name.endsWith('.package'))
+            for (const item of await readdir(dataPath, { withFileTypes: true })){
+                if(item.isFile() && item.name.startsWith(`${app.id}-`) && item.name.endsWith('.package'))
                     await Promise
                         .resolve(joinPath(dataPath, item.name))
-                        .then(Deno.readTextFile)
+                        .then(_ => readFile(_, 'utf8'))
                         .then(_ => packages.push(_));
             }
             return packages.join('');
@@ -127,16 +134,11 @@ export const updatePackages = async () => {
                 fileBaseName = `${app.id}-${fileIndex}`,
                 outputPath = joinPath(dataPath, fileBaseName),
                 appText = `'${app.name}' (file #${fileIndex + 1})`;
-            await Deno.mkdir(outputPath, { recursive: true });
+            await mkdir(outputPath, { recursive: true });
             let filePath = joinPath(outputPath, `${fileBaseName}${fileExtension}`);
             try {
-                const fileStream = await Promise
-                    .resolve(file.getStream())
-                    .then(Readable.toWeb);
-                await Deno
-                    .open(filePath, { create: true, write: true })
-                    .then(_ => _.writable)
-                    .then(_ => fileStream.pipeTo(_));
+                const fileStream = await file.getStream();
+                await pipeline(fileStream, createWriteStream(filePath));
             }
             catch(error){
                 packageDownloadLogger.error(error);
@@ -145,7 +147,7 @@ export const updatePackages = async () => {
             packageDownloadLogger.add(`Downloaded '${app.name}'`);
             packageDownloadLogger.add(`Generating ${app.appimage ? 'DEB' : 'package'}`);
             if(app.appimage){
-                await new Deno.Command('chmod', { args: ['+x', filePath] }).output();
+                await Bun.spawn(['chmod', '+x', filePath]).exited;
                 try {
                     filePath = await createDebFromAppimage({
                         inputPath: filePath,
@@ -163,21 +165,21 @@ export const updatePackages = async () => {
             }
             const packageData = await Promise
                 .resolve(
-                    new Deno.Command(
-                        'dpkg-scanpackages',
+                    Bun.spawn(
+                        [
+                            'dpkg-scanpackages',
+                            `./data/${fileBaseName}`
+                        ],
                         {
-                            args: [`./data/${fileBaseName}`],
                             cwd: dirname
                         }
                     )
                 )
-                .then(_ => _.output())
-                .then(_ => _.stdout)
-                .then(_ => new TextDecoder().decode(_))
+                .then(_ => new Response(_.stdout).text())
                 .then(_ => _.replace(/^(Filename: ).+(data\/.+)/m, '$1$2'));
             await Promise
                 .resolve(joinPath(dataPath, `${fileBaseName}.package`))
-                .then(_ => Deno.writeTextFile(_, packageData));
+                .then(_ => writeFile(_, packageData));
             packageDownloadLogger.close(`Package generated for ${appText}`);
             if (!cache[app.id])
                 cache[app.id] = {};
@@ -189,23 +191,20 @@ export const updatePackages = async () => {
     }))).join('');
     await Promise
         .resolve(joinPath(dataPath, 'Packages'))
-        .then(_ => Deno.writeTextFile(_, packagesData));
+        .then(_ => writeFile(_, packagesData));
     const releaseData = await Promise
         .resolve(
-            new Deno.Command(
-                'apt-ftparchive',
+            Bun.spawn(
+                ['apt-ftparchive', 'release', '.'],
                 {
-                    args: ['release', '.'],
                     cwd: dataPath
                 }
             )
         )
-        .then(_ => _.output())
-        .then(_ => _.stdout)
-        .then(_ => new TextDecoder().decode(_));
+        .then(_ => new Response(_.stdout).text());
     await Promise
         .resolve(JSON.stringify(cache, null, 4))
-        .then(_ => Deno.writeTextFile(cachePath, _));
+        .then(_ => writeFile(cachePath, _));
     packagesUpdateLogger.close('Updated packages');
     return {
         packagesData,

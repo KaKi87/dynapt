@@ -1,6 +1,6 @@
-import { join as joinPath } from 'https://deno.land/std@0.224.0/path/mod.ts';
+import { join as joinPath } from 'node:path';
 
 export default
-    Deno.args.includes('--is-compiled')
-        ? joinPath(Deno.execPath(), '..')
+    process.env.IS_COMPILED === 'true'
+        ? joinPath(process.execPath, '..')
         : import.meta.dirname;

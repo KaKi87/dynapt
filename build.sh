@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 
-. ./permissions.sh
-
 tag=$(git tag --points-at HEAD)
 hash="0.0.0-dev.$(git rev-parse --short HEAD)"
 version=${tag:-$hash}
@@ -18,8 +16,8 @@ for arch in 'amd64' 'arm64'; do
 
   target=""
   case $arch in
-    "amd64") target="x86_64-unknown-linux-gnu";;
-    "arm64") target="aarch64-unknown-linux-gnu";;
+    "amd64") target="bun-linux-x64";;
+    "arm64") target="bun-linux-arm64";;
   esac
 
   filename="dynapt-$arch-$version"
@@ -31,20 +29,13 @@ for arch in 'amd64' 'arm64'; do
 
   echo -e $package > $deb_path/DEBIAN/control
 
-  deno compile \
-    --no-prompt \
-    --allow-sys=$allow_sys \
-    --allow-env=$allow_env \
-    --allow-run=$allow_run \
-    --allow-import=$allow_import \
-    --allow-read \
-    --allow-write \
-    --allow-net \
+  bun build \
+    --compile \
     --target "$target" \
-    -o build/$filename \
-    ./main.js \
-    --is-compiled \
-    --set-version="$arch $version"
+    --define "process.env.IS_COMPILED='true'" \
+    --define "process.env.DYNAPT_VERSION='$arch $version'" \
+    --outfile build/$filename \
+    ./main.js
 
   cp build/$filename $deb_path/opt/dynapt/$filename
   bash -c "cd $deb_path/usr/bin && ln -s ../../opt/dynapt/$filename ./dynapt"

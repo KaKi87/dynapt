@@ -1,5 +1,10 @@
-import { join as joinPath } from 'https://deno.land/std@0.224.0/path/mod.ts';
-import AsciiTable from 'npm:ascii-table@0.0.9';
+import { join as joinPath } from 'node:path';
+import {
+    readdir,
+    readFile
+} from 'node:fs/promises';
+
+import AsciiTable from 'ascii-table';
 
 import dirname from '../dirname.js';
 import { getConfig } from './getConfig.js';
@@ -10,9 +15,7 @@ const dataPath = joinPath(dirname, './data');
 export default async () => {
     let dataFiles;
     try {
-        dataFiles = await Promise
-            .resolve(Deno.readDir(dataPath))
-            .then(_ => Array.fromAsync(_))
+        dataFiles = await readdir(dataPath, { withFileTypes: true });
     }
     catch {}
     const
@@ -23,7 +26,7 @@ export default async () => {
                 .map(({ name }) => (async () => {
                     const data = await Promise
                         .resolve(joinPath(dataPath, name))
-                        .then(_ => Deno.readTextFile(_))
+                        .then(_ => readFile(_, 'utf8'))
                         .then(_ => _.split('\n'));
                     return {
                         fileName: name,
@@ -36,10 +39,9 @@ export default async () => {
     if(packages) for(
         const line
         of await Promise
-            .resolve(new Deno.Command('apt', { args: ['list', '--installed', ...packages.map(_ => _.name)] }))
-            .then(_ => _.output())
-            .then(_ => _.stdout)
-            .then(_ => new TextDecoder().decode(_).split('\n'))
+            .resolve(Bun.spawn(['apt', 'list', '--installed', ...packages.map(_ => _.name)], { stderr: 'ignore' }))
+            .then(_ => new Response(_.stdout).text())
+            .then(_ => _.split('\n'))
     ){
         const [name,, version, architecture] = line.split(/[/ ]/);
         const packageData = packages.find(packageData => packageData.name === name && packageData.architecture === architecture);

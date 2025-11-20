@@ -7,3 +7,5 @@ cache.json
 config.json
 dynapt.log
 *.bak
+node_modules
+.env

@@ -1,4 +1,4 @@
-import { program, Option } from 'npm:commander@^12';
+import { program, Option } from 'commander';
 
 import Loxer from './lib/loxer.js';
 import { serve } from './src/server.js';
@@ -7,16 +7,19 @@ import list from './src/list.js';
 import { updatePackages } from './src/updatePackages.js';
 import extractAppimage from './lib/extractAppimage.js';
 
-const version = isHighlight => (isHighlight ? Loxer.highlight() : Loxer).log(`dynapt ${program.opts().setVersion}`);
+const version = isHighlight => (isHighlight ? Loxer.highlight() : Loxer).log(`dynapt ${process.env.DYNAPT_VERSION}`);
 
 program
     .name('dynapt')
     .description('Dynamic APT repository')
     .allowExcessArguments(false)
     .addOption(new Option('--is-compiled').hideHelp())
-    .addOption(new Option('--set-version <version>').hideHelp())
-    .option('-v, -V, --version', 'Print version')
-    .addOption(new Option('--version').hideHelp())
+    .addOption((() => {
+        const option = new Option('-v, --version', 'Print version');
+        option.flags = '-v, -V, --version';
+        return option;
+    })())
+    .addOption(new Option('-V').hideHelp())
     .action(options => {
         if(options.V || options.version) return version();
         version(true);
@@ -41,7 +44,7 @@ program
     .description('Clean cache')
     .action(async () => {
         // Wildcard doesn't work without bash.
-        await new Deno.Command('bash', { args: ['-c', 'rm -r ./cache.json ./data/*'], cwd: dirname }).output();
+        await Bun.spawn(['bash', '-c', 'rm -r ./cache.json ./data/*'], { cwd: dirname }).exited;
         Loxer.log('✓ Cache cleaned');
     });
 
