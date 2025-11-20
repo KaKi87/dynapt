@@ -27,7 +27,8 @@ export const updatePackages = async () => {
     const
         {
             concurrency,
-            apps
+            apps,
+            githubAccessToken
         } = await getConfig(),
         queue = new PQueue({ ...concurrency ? { concurrency } : {} });
     let cache;
@@ -58,6 +59,9 @@ export const updatePackages = async () => {
                     headers: {
                         ...etag ? {
                             'if-none-match': etag
+                        } : {},
+                        ...app.github && githubAccessToken ? {
+                            'Authorization': `token ${githubAccessToken}`
                         } : {}
                     },
                     ...app.url ? {

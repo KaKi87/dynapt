@@ -47,7 +47,8 @@ export const getConfig = async () => {
                             })
                             .xor('url', 'github')
                             .with('jq', 'url')
-                    )
+                    ),
+                    githubAccessToken: Joi.string()
                 })
                 .validateAsync(_)
         );
