@@ -171,7 +171,8 @@ export const updatePackages = async () => {
                             `./data/${fileBaseName}`
                         ],
                         {
-                            cwd: dirname
+                            cwd: dirname,
+                            stderr: 'ignore'
                         }
                     )
                 )
