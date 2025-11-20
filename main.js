@@ -13,7 +13,6 @@ program
     .name('dynapt')
     .description('Dynamic APT repository')
     .allowExcessArguments(false)
-    .addOption(new Option('--is-compiled').hideHelp())
     .addOption((() => {
         const option = new Option('-v, --version', 'Print version');
         option.flags = '-v, -V, --version';
