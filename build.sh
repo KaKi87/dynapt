@@ -39,5 +39,5 @@ for arch in 'amd64' 'arm64'; do
 
   cp build/$filename $deb_path/opt/dynapt/$filename
   bash -c "cd $deb_path/usr/bin && ln -s ../../opt/dynapt/$filename ./dynapt"
-  dpkg-deb --build $deb_path
+  dpkg-deb -Zgzip --build $deb_path
 done
