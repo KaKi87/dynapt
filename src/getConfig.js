@@ -23,6 +23,10 @@ export const getConfig = async () => {
     const config = await Promise
         .resolve(configText)
         .then(JSON.parse)
+        .then(data => ({
+            ...data,
+            githubAccessToken: data.githubAccessToken || process.env.GITHUB_ACCESS_TOKEN
+        }))
         .then(_ =>
             Joi
                 .object({

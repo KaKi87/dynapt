@@ -35,7 +35,7 @@ export const updatePackages = async () => {
         {
             concurrency,
             apps,
-            githubAccessToken = process.env.GITHUB_ACCESS_TOKEN
+            githubAccessToken
         } = await getConfig(),
         queue = new PQueue({ ...concurrency ? { concurrency } : {} });
     let cache;
