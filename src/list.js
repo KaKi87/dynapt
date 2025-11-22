@@ -7,7 +7,10 @@ import {
 import AsciiTable from 'ascii-table';
 
 import dirname from '../dirname.js';
-import { getConfig } from './getConfig.js';
+import {
+    getConfig,
+    filterApps
+} from './getConfig.js';
 import Loxer from '../lib/loxer.js';
 
 const dataPath = joinPath(dirname, './data');
@@ -19,7 +22,7 @@ export default async () => {
     }
     catch {}
     const
-        { apps } = await getConfig(),
+        config = await getConfig(),
         packages = dataFiles ? await Promise.all(
             dataFiles
                 .filter(({ name }) => name.endsWith('.package'))
@@ -53,7 +56,7 @@ export default async () => {
         new AsciiTable()
             .setHeading('App', 'Package name', 'Package architecture', 'Available version', 'Installed version')
             .addRowMatrix(
-                apps.flatMap(app => {
+                filterApps(config).flatMap(app => {
                     const appPackages = packages.filter(({ fileName }) => fileName.startsWith(`${app.id}-`));
                     if(!appPackages.length)
                         return [[app.name, ' ', ' ', ' ', ' ']];

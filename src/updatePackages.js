@@ -21,7 +21,10 @@ import dirname from '../dirname.js';
 import Loxer from '../lib/loxer.js';
 import createDebFromAppimage from '../lib/createDebFromAppimage.js';
 
-import { getConfig } from './getConfig.js';
+import {
+    getConfig,
+    filterApps
+} from './getConfig.js';
 
 const
     dataPath = joinPath(dirname, './data'),
@@ -32,11 +35,11 @@ export const updatePackages = async () => {
     if(!await exists(dataPath).catch(() => false))
         await mkdir(dataPath);
     const
+        config = await getConfig(),
         {
             concurrency,
-            apps,
             githubAccessToken
-        } = await getConfig(),
+        } = config,
         queue = new PQueue({ ...concurrency ? { concurrency } : {} });
     let cache;
     try {
@@ -44,7 +47,7 @@ export const updatePackages = async () => {
     }
     catch {}
     cache = cache ? JSON.parse(cache) : {};
-    const packagesData = (await Promise.all(apps.map(async app => {
+    const packagesData = (await Promise.all(filterApps(config).map(async app => {
         const response = await queue.add(async () => {
             const
                 packageFetchLogger = Loxer.open(`Fetching '${app.name}'`),
