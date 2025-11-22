@@ -31,7 +31,6 @@ export const serve = async () => {
             writeLogFile(stripAnsi(message));
         };
         console.error = message => {
-            if(message === 'Not implemented: Server.setTimeout()') return;
             message = prependTimestamp(message);
             consoleError(message);
             writeLogFile(stripAnsi(message));
