@@ -1,16 +1,16 @@
 import { join as joinPath } from 'node:path';
 import {
-    appendFile,
-    readFile
+    appendFile
 } from 'node:fs/promises';
 
 import stripAnsi from 'strip-ansi';
-import createFastify from 'fastify';
 
 import Loxer from '../lib/loxer.js';
 import dirname from '../dirname.js';
 import { getConfig } from './getConfig.js';
 import { updatePackages } from './updatePackages.js';
+
+const logRequest = request => Loxer.module('bun').log(`${request.method} ${request.url}`);
 
 export const serve = async () => {
     {
@@ -40,52 +40,40 @@ export const serve = async () => {
     const
         {
             port
-        } = await getConfig(),
-        fastify = createFastify();
-
-    fastify.addHook('preHandler', (request, _, done) => {
-        Loxer.module('fastify').log(`${request.method} ${request.url}`);
-        done();
-    });
-    fastify.setErrorHandler((error, _, reply) => {
-        Loxer.module('fastify').error(error);
-        reply.status(500).send();
-    });
+        } = await getConfig();
 
     let updatingPackages, updatingPackagesTimeout;
 
-    fastify.get(
-        '/Packages',
-        async () => {
-            if(!updatingPackages)
-                updatingPackages = updatePackages();
-            const { packagesData } = await updatingPackages;
-            clearTimeout(updatingPackagesTimeout);
-            updatingPackagesTimeout = setTimeout(() => updatingPackages = undefined, 60000);
-            return packagesData;
+    Bun.serve({
+        port,
+        routes: {
+            '/Packages': async request => {
+                logRequest(request);
+                if(!updatingPackages)
+                    updatingPackages = updatePackages();
+                const { packagesData } = await updatingPackages;
+                clearTimeout(updatingPackagesTimeout);
+                updatingPackagesTimeout = setTimeout(() => updatingPackages = undefined, 60000);
+                return new Response(packagesData);
+            },
+            '/Release': async request => {
+                logRequest(request);
+                if(!updatingPackages)
+                    updatingPackages = updatePackages();
+                const { releaseData } = await updatingPackages;
+                clearTimeout(updatingPackagesTimeout);
+                updatingPackagesTimeout = setTimeout(() => updatingPackages = undefined, 60000);
+                return new Response(releaseData);
+            },
+            '/data/:directoryName/:fileName': request => {
+                logRequest(request);
+                return Promise
+                    .resolve(joinPath(dirname, `./data/${request.params.directoryName}/${request.params.fileName}`))
+                    .then(Bun.file)
+                    .then(file => new Response(file));
+            }
         }
-    );
+    });
 
-    fastify.get(
-        '/Release',
-        async () => {
-            if(!updatingPackages)
-                updatingPackages = updatePackages();
-            const { releaseData } = await updatingPackages;
-            clearTimeout(updatingPackagesTimeout);
-            updatingPackagesTimeout = setTimeout(() => updatingPackages = undefined, 60000);
-            return releaseData;
-        }
-    );
-
-    fastify.get(
-        '/data/:directoryName/:fileName',
-        (request, reply) => Promise
-            .resolve(joinPath(dirname, `./data/${request.params.directoryName}/${request.params.fileName}`))
-            .then(_ => readFile(_))
-            .then(_ => reply.send(_))
-    );
-
-    await fastify.listen({ port });
-    Loxer.module('fastify').log(`Listening to localhost:${port}`);
+    Loxer.module('bun').log(`Listening to localhost:${port}`);
 };
