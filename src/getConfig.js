@@ -1,8 +1,4 @@
 import { join as joinPath } from 'node:path';
-import {
-    readFile,
-    writeFile
-} from 'node:fs/promises';
 
 import Joi from 'joi';
 
@@ -34,7 +30,7 @@ export const
     getConfig = async () => {
         let configText, isChanged;
         try {
-            configText = await readFile(configPath, 'utf8');
+            configText = await Bun.file(configPath).text();
         }
         catch {
             Loxer.log('Not configured');
@@ -88,7 +84,7 @@ export const
         if(isChanged)
             await Promise
                 .resolve(JSON.stringify(config, null, 4))
-                .then(_ => writeFile(configPath, _));
+                .then(_ => Bun.write(configPath, _));
         return config;
     },
     filterApps = ({

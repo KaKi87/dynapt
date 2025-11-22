@@ -5,10 +5,7 @@ import {
 } from 'node:path';
 import {
     exists,
-    mkdir,
-    readFile,
-    readdir,
-    writeFile
+    mkdir
 } from 'node:fs/promises';
 
 import PQueue from 'p-queue';
@@ -43,7 +40,7 @@ export const updatePackages = async () => {
         queue = new PQueue({ ...concurrency ? { concurrency } : {} });
     let cache;
     try {
-        cache = await readFile(cachePath, 'utf8');
+        cache = await Bun.file(cachePath).text();
     }
     catch {}
     cache = cache ? JSON.parse(cache) : {};
@@ -96,13 +93,11 @@ export const updatePackages = async () => {
         });
         if(!response){
             const packages = [];
-            for (const item of await readdir(dataPath, { withFileTypes: true })){
-                if(item.isFile() && item.name.startsWith(`${app.id}-`) && item.name.endsWith('.package'))
-                    await Promise
-                        .resolve(joinPath(dataPath, item.name))
-                        .then(_ => readFile(_, 'utf8'))
-                        .then(_ => packages.push(_));
-            }
+            for await (const file of (new Bun.Glob(`${app.id}-*.package`)).scan({ cwd: dataPath }))
+                await Promise
+                    .resolve(joinPath(dataPath, file))
+                    .then(_ => Bun.file(_).text())
+                    .then(_ => packages.push(_));
             return packages.join('');
         }
         const
@@ -183,7 +178,7 @@ export const updatePackages = async () => {
                 .then(_ => _.replace(/^(Filename: ).+(data\/.+)/m, '$1$2'));
             await Promise
                 .resolve(joinPath(dataPath, `${fileBaseName}.package`))
-                .then(_ => writeFile(_, packageData));
+                .then(_ => Bun.write(_, packageData));
             packageDownloadLogger.close(`Package generated for ${appText}`);
             if (!cache[app.id])
                 cache[app.id] = {};
@@ -195,7 +190,7 @@ export const updatePackages = async () => {
     }))).join('');
     await Promise
         .resolve(joinPath(dataPath, 'Packages'))
-        .then(_ => writeFile(_, packagesData));
+        .then(_ => Bun.write(_, packagesData));
     const releaseData = await Promise
         .resolve(
             Bun.spawn(
@@ -208,7 +203,7 @@ export const updatePackages = async () => {
         .then(_ => new Response(_.stdout).text());
     await Promise
         .resolve(JSON.stringify(cache, null, 4))
-        .then(_ => writeFile(cachePath, _));
+        .then(_ => Bun.write(cachePath, _));
     packagesUpdateLogger.close('Updated packages');
     return {
         packagesData,
