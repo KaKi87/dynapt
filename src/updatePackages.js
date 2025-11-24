@@ -154,7 +154,7 @@ export const updatePackages = async () => {
                         bin: app.appimage.bin
                     });
                 }
-                catch (error) {
+                catch(error){
                     packageDownloadLogger.error(error);
                     return packageDownloadLogger.close(`Failed to generate DEB for ${appText}`);
                 }
