@@ -147,7 +147,7 @@ export const updatePackages = async () => {
             if(app.appimage){
                 await Bun.spawn(['chmod', '+x', filePath]).exited;
                 try {
-                    filePath = await createDebFromAppimage({
+                    await createDebFromAppimage({
                         inputPath: filePath,
                         outputPath,
                         fallbackVersion: file.tagName?.match(/^v?([0-9].+)/)?.[1] || file.creationTimestamp / 1000,
