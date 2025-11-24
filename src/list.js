@@ -1,8 +1,4 @@
 import { join as joinPath } from 'node:path';
-import {
-    readdir,
-    readFile
-} from 'node:fs/promises';
 
 import AsciiTable from 'ascii-table';
 
@@ -18,18 +14,18 @@ const dataPath = joinPath(dirname, './data');
 export default async () => {
     let dataFiles;
     try {
-        dataFiles = await readdir(dataPath, { withFileTypes: true });
+        dataFiles = await Array.fromAsync(new Bun.Glob('*').scan({ cwd: dataPath }));
     }
     catch {}
     const
         config = await getConfig(),
         packages = dataFiles ? await Promise.all(
             dataFiles
-                .filter(({ name }) => name.endsWith('.package'))
-                .map(({ name }) => (async () => {
+                .filter(name => name.endsWith('.package'))
+                .map(name => (async () => {
                     const data = await Promise
                         .resolve(joinPath(dataPath, name))
-                        .then(_ => readFile(_, 'utf8'))
+                        .then(path => Bun.file(path).text())
                         .then(_ => _.split('\n'));
                     return {
                         fileName: name,
