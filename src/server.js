@@ -10,7 +10,7 @@ import dirname from '../dirname.js';
 import { getConfig } from './getConfig.js';
 import { updatePackages } from './updatePackages.js';
 
-const logRequest = request => Loxer.module('bun').log(`${request.method} ${request.url}`);
+const logRequest = request => Loxer.module('Bun.serve').log(`${request.method} ${request.url}`);
 
 export const serve = async () => {
     {
@@ -75,5 +75,5 @@ export const serve = async () => {
         }
     });
 
-    Loxer.module('bun').log(`Listening to localhost:${port}`);
+    Loxer.module('Bun.serve').log(`Listening to localhost:${port}`);
 };
