@@ -84,9 +84,9 @@ export const
                 .then(_ => Bun.write(configPath, _));
         return {
             ...config,
-            ...config.githubAccessToken ? {} : {
+            ...GITHUB_ACCESS_TOKEN ? {
                 githubAccessToken: GITHUB_ACCESS_TOKEN
-            },
+            } : {},
             APP_WHITELIST,
             APP_BLACKLIST
         };
