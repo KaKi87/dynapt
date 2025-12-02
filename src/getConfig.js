@@ -6,11 +6,6 @@ import dirname from '../dirname.js';
 import Loxer from '../lib/loxer.js';
 
 const
-    {
-        GITHUB_ACCESS_TOKEN,
-        APP_WHITELIST,
-        APP_BLACKLIST
-    } = process.env,
     configPath = joinPath(dirname, './config.json'),
     csvSchema = Joi
         .extend({
@@ -36,56 +31,65 @@ export const
             Loxer.log('Not configured');
             process.exit(1);
         }
-        const config = await Promise
-            .resolve(configText)
-            .then(JSON.parse)
-            .then(data => ({
-                ...data,
-                githubAccessToken: data.githubAccessToken || GITHUB_ACCESS_TOKEN,
+        const
+            config = await Promise
+                .resolve(configText)
+                .then(JSON.parse)
+                .then(_ =>
+                    Joi
+                        .object({
+                            port: Joi.number().integer().positive().required(),
+                            concurrency: Joi.number().integer().positive().allow(null),
+                            apps: Joi.array().items(
+                                Joi
+                                    .object({
+                                        name: Joi.string().required(),
+                                        id: Joi.string().uuid().default(() => {
+                                            isChanged = true;
+                                            return crypto.randomUUID();
+                                        }),
+                                        url: Joi.string().uri({ scheme: 'https' }),
+                                        jq: Joi.string(),
+                                        github: Joi.object({
+                                            repo: Joi.string().regex(/^[\w.-]+\/[\w.-]+$/).required(),
+                                            filter: Joi.string(),
+                                            prerelease: Joi.boolean()
+                                        }),
+                                        appimage: [
+                                            Joi.boolean().valid(true),
+                                            Joi.object({
+                                                bin: Joi.string()
+                                            }).min(1)
+                                        ]
+                                    })
+                                    .xor('url', 'github')
+                                    .with('jq', 'url')
+                            ),
+                            githubAccessToken: Joi.string()
+                        })
+                        .validateAsync(_)
+                ),
+            {
+                GITHUB_ACCESS_TOKEN,
                 APP_WHITELIST,
                 APP_BLACKLIST
-            }))
-            .then(_ =>
-                Joi
-                    .object({
-                        port: Joi.number().integer().positive().required(),
-                        concurrency: Joi.number().integer().positive().allow(null),
-                        apps: Joi.array().items(
-                            Joi
-                                .object({
-                                    name: Joi.string().required(),
-                                    id: Joi.string().uuid().default(() => {
-                                        isChanged = true;
-                                        return crypto.randomUUID();
-                                    }),
-                                    url: Joi.string().uri({ scheme: 'https' }),
-                                    jq: Joi.string(),
-                                    github: Joi.object({
-                                        repo: Joi.string().regex(/^[\w.-]+\/[\w.-]+$/).required(),
-                                        filter: Joi.string(),
-                                        prerelease: Joi.boolean()
-                                    }),
-                                    appimage: [
-                                        Joi.boolean().valid(true),
-                                        Joi.object({
-                                            bin: Joi.string()
-                                        }).min(1)
-                                    ]
-                                })
-                                .xor('url', 'github')
-                                .with('jq', 'url')
-                        ),
-                        githubAccessToken: Joi.string(),
-                        APP_WHITELIST: csvAppsSchema,
-                        APP_BLACKLIST: csvAppsSchema
-                    })
-                    .validateAsync(_)
-            );
+            } = await Joi.object({
+                GITHUB_ACCESS_TOKEN: Joi.string(),
+                APP_WHITELIST: csvAppsSchema,
+                APP_BLACKLIST: csvAppsSchema,
+            }).options({ allowUnknown: true }).validateAsync(process.env);
         if(isChanged)
             await Promise
                 .resolve(JSON.stringify(config, null, 4))
                 .then(_ => Bun.write(configPath, _));
-        return config;
+        return {
+            ...config,
+            ...config.githubAccessToken ? {} : {
+                githubAccessToken: GITHUB_ACCESS_TOKEN
+            },
+            APP_WHITELIST,
+            APP_BLACKLIST
+        };
     },
     filterApps = ({
         apps,
