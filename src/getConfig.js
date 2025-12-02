@@ -39,7 +39,7 @@ export const
                                         name: Joi.string().required(),
                                         id: Joi.string().uuid().default(() => {
                                             isChanged = true;
-                                            return crypto.randomUUID();
+                                            return Bun.randomUUIDv7();
                                         }),
                                         url: Joi.string().uri({ scheme: 'https' }),
                                         jq: Joi.string(),
