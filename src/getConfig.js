@@ -12,14 +12,7 @@ const
             type: '_',
             base: Joi.array(),
             coerce: _ => ({ value: _.split(',').filter(Boolean) })
-        })._(),
-    csvAppsSchema = csvSchema
-        .min(1)
-        .unique()
-        .items(Joi.valid(Joi.ref(
-            '/apps',
-            { in: true, adjust: _ => _.map(({ name }) => name) }
-        )));
+        })._();
 
 export const
     getConfig = async () => {
@@ -69,6 +62,10 @@ export const
                         })
                         .validateAsync(_)
                 ),
+            csvAppsSchema = csvSchema
+                .min(1)
+                .unique()
+                .items(Joi.valid(...config.apps.map(_ => _.name))),
             {
                 GITHUB_ACCESS_TOKEN,
                 APP_WHITELIST,
