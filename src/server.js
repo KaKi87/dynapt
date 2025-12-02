@@ -46,6 +46,7 @@ export const serve = async () => {
 
     Bun.serve({
         port,
+        idleTimeout: 0,
         routes: {
             '/Packages': async request => {
                 logRequest(request);
