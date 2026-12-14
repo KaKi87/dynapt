@@ -126,7 +126,7 @@ export const updatePackages = async () => {
                         tagName: response.data['tag_name']
                     }))
             );
-        return await queue.addAll(files.map((file, fileIndex) => async () => {
+        return (await queue.addAll(files.map((file, fileIndex) => async () => {
             const
                 packageDownloadLogger = Loxer.open(`Downloading '${app.name}'`),
                 fileBaseName = `${app.id}-${fileIndex}`,
@@ -186,7 +186,7 @@ export const updatePackages = async () => {
             if (app.github)
                 cache[app.id].id = response.data['id'];
             return packageData;
-        }));
+        }))).join('');
     }))).join('');
     await Promise
         .resolve(joinPath(dataPath, 'Packages'))
