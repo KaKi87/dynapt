@@ -13,7 +13,7 @@ for arch in 'amd64' 'arm64'; do
   package+="Maintainer: KaKi87 <KaKi87@proton.me>\n"
   package+="Description: Dynamic APT repository\n"
   package+="Depends: bash, coreutils, dpkg, squashfs-tools, file, apt, dpkg-dev\n"
-  package+="Recommends: dwarfsextract\n"
+  package+="Recommends: dwarfs\n"
 
   target=""
   case $arch in

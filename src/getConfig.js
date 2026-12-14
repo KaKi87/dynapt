@@ -31,7 +31,7 @@ export const
                 .then(_ =>
                     Joi
                         .object({
-                            port: Joi.number().integer().positive().required(),
+                            port: Joi.number().integer().positive().strip(),
                             concurrency: Joi.number().integer().positive().allow(null),
                             apps: Joi.array().items(
                                 Joi

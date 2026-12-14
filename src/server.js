@@ -7,7 +7,6 @@ import stripAnsi from 'strip-ansi';
 
 import Loxer from '../lib/loxer.js';
 import dirname from '../dirname.js';
-import { getConfig } from './getConfig.js';
 import { updatePackages } from './updatePackages.js';
 
 const logRequest = request => Loxer.module('Bun.serve').log(`${request.method} ${request.url}`);
@@ -37,17 +36,10 @@ export const serve = async () => {
         };
     }
 
-    const
-        {
-            port
-        } = await getConfig();
-
     let updatingPackages, updatingPackagesTimeout;
 
-    Bun.serve({
-        port,
-        idleTimeout: 0,
-        routes: {
+    const
+        routes = {
             '/Packages': async request => {
                 logRequest(request);
                 if(!updatingPackages)
@@ -73,8 +65,37 @@ export const serve = async () => {
                     .then(Bun.file)
                     .then(file => new Response(file));
             }
-        }
-    });
+        },
+        send = (code, message, headers) => process.stdout.write(
+            `${code} ${message}\n${Object.entries(headers).map(([key, value]) => `${key}: ${value}\n`).join('')}\n`
+        ),
+        acquire = async ({ URI: url, Filename: filename }) => {
+            const
+                path = decodeURIComponent(new URL(url).pathname),
+                [, directoryName, fileName] = path.match(/^\/data\/((?!\.\.\/)[^/]+)\/([^/]+)$/) || [],
+                handler = routes[directoryName ? '/data/:directoryName/:fileName' : path],
+                response = await handler({ method: 'GET', url, params: { directoryName, fileName } });
+            send(201, 'URI Done', { URI: url, Filename: filename, Size: await Bun.write(filename, response) });
+        };
 
-    Loxer.module('Bun.serve').log(`Listening to localhost:${port}`);
+    send(100, 'Capabilities', { Version: '1.2' });
+
+    {
+        const pending = [];
+        let headers = {};
+        for await (const line of console){
+            if(line){
+                const [key, value] = line.split(/: (.*)/s);
+                headers[key] = value;
+            }
+            else {
+                const request = headers;
+                headers = {};
+                if(request.URI)
+                    pending.push(acquire(request).catch(error => send(400, 'URI Failure', { URI: request.URI, Message: error.message.split('\n')[0] })));
+            }
+        }
+        await Promise.all(pending);
+        process.exit();
+    }
 };
