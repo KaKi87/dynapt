@@ -1,0 +1,38 @@
+diff --git a/dist/core/OutputStreams.js b/dist/core/OutputStreams.js
+index dcf0fe8d53b934417e411d653cd6d6dee0751243..770238f837877801a96b6d06542c116d3dcca74a 100644
+--- a/dist/core/OutputStreams.js
++++ b/dist/core/OutputStreams.js
+@@ -56,14 +56,14 @@ var OutputStreams = /** @class */ (function () {
+             var str = msg + stack + openLogs;
+             // prettify the item if present
+             if (errorLox.item) {
+-                console.log(str +
++                console.error(str +
+                     Item_1.Item.of(errorLox).prettify(!this._areColorsDisabled, {
+                         depth: errorLox.module.slicedName.length + errorLox.box.length,
+                         color: errorLox.module.color,
+                     }));
+             }
+             else {
+-                console.log(str);
++                console.error(str);
+             }
+         }
+     };
+@@ -91,14 +91,14 @@ var OutputStreams = /** @class */ (function () {
+             var str = "" + moduleText + box + message + "\t" + timeText;
+             // prettify the item
+             if (outputLox.item) {
+-                console.log(str +
++                console.error(str +
+                     Item_1.Item.of(outputLox).prettify(!this._areColorsDisabled, {
+                         depth: outputLox.module.slicedName.length + outputLox.box.length,
+                         color: outputLox.module.color,
+                     }));
+             }
+             else {
+-                console.log(str);
++                console.error(str);
+             }
+         }
+     };

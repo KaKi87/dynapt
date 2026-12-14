@@ -1,5 +1,6 @@
 {
   "lockfileVersion": 1,
+  "configVersion": 0,
   "workspaces": {
     "": {
       "name": "dynapt",
@@ -24,6 +25,9 @@
         "typescript": "^5",
       },
     },
+  },
+  "patchedDependencies": {
+    "loxer@2.0.0": "patches/loxer@2.0.0.patch",
   },
   "packages": {
     "@hapi/address": ["@hapi/address@5.1.1", "", { "dependencies": { "@hapi/hoek": "^11.0.2" } }, "sha512-A+po2d/dVoY7cYajycYI43ZbYMXukuopIsqCjh5QzsBCipDtdofHntljDlpccMjIfTy6UOkg+5KPriwYch2bXA=="],

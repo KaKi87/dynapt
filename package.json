@@ -23,5 +23,8 @@
     },
     "scripts": {
         "build": "./build.sh"
+    },
+    "patchedDependencies": {
+        "loxer@2.0.0": "patches/loxer@2.0.0.patch"
     }
 }
