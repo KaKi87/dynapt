@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 910 330" role="img" aria-label="dynapt fetches apps from GitHub releases or direct URLs, accepts DEB files as they are, wraps AppImage files into DEBs, saves them on your machine, and serves them to apt.">
+  <style>
+svg{color:#24292f;--ac:#0969da}
+@media (prefers-color-scheme:dark){svg{color:#e6edf3;--ac:#58a6ff}}
+.head{fill:var(--ac)}
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.box{fill:currentColor;fill-opacity:.07;stroke:currentColor;stroke-opacity:.4;stroke-width:1.2}
+.box-accent{fill:none;stroke:var(--ac);stroke-width:1.8}
+.group{fill:none;stroke:currentColor;stroke-opacity:.4;stroke-width:1.2;stroke-dasharray:5 4}
+.ln{stroke:currentColor;stroke-width:1.5;fill:none}
+.ln-accent{stroke:var(--ac);stroke-width:2;fill:none}
+.t{fill:currentColor;font-size:13px;font-weight:600}
+.s{fill:currentColor;fill-opacity:.62;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px}
+.l{fill:currentColor;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px}
+.la{fill:var(--ac);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;font-weight:500}
+.m{text-anchor:middle}
+</style>
+<defs>
+    <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="currentColor"/></marker>
+    <marker id="a1c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" class="head"/></marker>
+  </defs>
+
+  <rect class="box" x="20" y="150" width="110" height="100" rx="4"/>
+  <text class="t m" x="75" y="191">apt</text>
+  <text class="s m" x="75" y="211">apt update</text>
+  <text class="s m" x="75" y="227">apt install</text>
+  <line class="ln" x1="130" y1="180" x2="250" y2="180" marker-end="url(#a1)"/>
+  <text class="l m" x="190" y="164">asks for a file</text>
+  <line class="ln" x1="250" y1="225" x2="130" y2="225" marker-end="url(#a1)"/>
+  <text class="l m" x="190" y="214">hands it back</text>
+  <text class="s m" x="190" y="241">(no web server)</text>
+
+  <rect class="box" x="345" y="8" width="140" height="44" rx="4"/>
+  <text class="t m" x="415" y="26">GitHub releases</text>
+  <text class="s m" x="415" y="42">latest release</text>
+  <rect class="box" x="505" y="8" width="140" height="44" rx="4"/>
+  <text class="t m" x="575" y="26">Direct URL</text>
+  <text class="s m" x="575" y="42">direct link</text>
+  <line class="ln-accent" x1="425" y1="52" x2="450" y2="130" marker-end="url(#a1c)"/>
+  <line class="ln-accent" x1="565" y1="52" x2="540" y2="130" marker-end="url(#a1c)"/>
+  <text class="la" x="665" y="34">downloads new versions</text>
+
+  <rect class="group" x="250" y="75" width="450" height="250" rx="6"/>
+  <text class="t" x="266" y="97">dynapt</text>
+  <text class="s" x="266" y="113">started by apt</text>
+
+  <rect class="box" x="270" y="130" width="125" height="36" rx="4"/>
+  <text class="l m" x="332" y="153">Repository info</text>
+  <rect class="box" x="270" y="176" width="125" height="36" rx="4"/>
+  <text class="l m" x="332" y="199">Package list</text>
+  <rect class="box" x="270" y="265" width="125" height="36" rx="4"/>
+  <text class="l m" x="332" y="288">App file (.deb)</text>
+
+  <rect class="box-accent" x="425" y="130" width="140" height="82" rx="4"/>
+  <text class="t m" x="495" y="165">Fetch &amp; package</text>
+  <text class="s m" x="495" y="185">with 1-minute cache</text>
+  <line class="ln-accent" x1="395" y1="148" x2="425" y2="152" marker-end="url(#a1c)"/>
+  <line class="ln-accent" x1="395" y1="194" x2="425" y2="190" marker-end="url(#a1c)"/>
+
+  <rect class="box" x="595" y="125" width="100" height="44" rx="4"/>
+  <text class="t m" x="645" y="143">DEB</text>
+  <text class="s m" x="645" y="159">used as is</text>
+  <rect class="box" x="595" y="180" width="100" height="56" rx="4"/>
+  <text class="t m" x="645" y="198">AppImage</text>
+  <text class="s m" x="645" y="214">unpacked,</text>
+  <text class="s m" x="645" y="228">wrapped in DEB</text>
+  <line class="ln-accent" x1="565" y1="150" x2="595" y2="147" marker-end="url(#a1c)"/>
+  <line class="ln-accent" x1="565" y1="195" x2="595" y2="205" marker-end="url(#a1c)"/>
+
+  <rect class="box" x="745" y="125" width="150" height="175" rx="4"/>
+  <text class="t m" x="820" y="152">on your machine</text>
+  <text class="s m" x="820" y="180">downloaded apps</text>
+  <text class="s m" x="820" y="200">package entries</text>
+  <text class="s m" x="820" y="220">combined package list</text>
+  <text class="s m" x="820" y="240">last-seen versions</text>
+  <line class="ln-accent" x1="695" y1="147" x2="745" y2="147" marker-end="url(#a1c)"/>
+  <line class="ln-accent" x1="695" y1="209" x2="745" y2="209" marker-end="url(#a1c)"/>
+  <text class="la m" x="720" y="139">saves</text>
+
+  <line class="ln" x1="745" y1="283" x2="395" y2="283" marker-end="url(#a1)" transform="translate(0,0)"/>
+  <text class="l m" x="570" y="275">sends saved copy</text>
+</svg>

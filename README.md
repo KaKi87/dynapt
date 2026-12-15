@@ -12,6 +12,8 @@ If you're frustrated that an app you're using doesn't offer automated updates, b
 
 It fetches DEB files and wraps AppImage files into DEBs, from GitHub releases or direct URLs, when APT asks for them. It runs as an APT transport, so it needs no web server and no open port.
 
+![Diagram](diagram.svg)
+
 ## Requirements
 
 - [`dpkg-dev`](https://github.com/guillemj/dpkg) (`dpkg-scanpackages`) and [`apt-utils`](https://salsa.debian.org/apt-team/apt) (`apt-ftparchive`) to generate the repository files.<sup>(1)</sup>
