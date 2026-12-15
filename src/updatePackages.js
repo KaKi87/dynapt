@@ -23,6 +23,13 @@ import {
     filterApps
 } from './getConfig.js';
 
+axios.interceptors.response.use(undefined, async error => {
+    const { config } = error;
+    if(error.response || (config.retries = (config.retries ?? 0) + 1) > 3) throw error;
+    await Bun.sleep(250 * config.retries);
+    return axios(config);
+});
+
 const
     dataPath = joinPath(dirname, './data'),
     cachePath = joinPath(dirname, './cache.json');
