@@ -31,7 +31,7 @@ export const serve = async () => {
         };
         console.error = message => {
             message = prependTimestamp(message);
-            consoleError(process.stderr.isTTY ? `\r\x1b[K${message}` : message);
+            if(process.env.VERBOSE) consoleError(process.stderr.isTTY ? `\r\x1b[K${message}` : message);
             writeLogFile(stripAnsi(message));
         };
     }

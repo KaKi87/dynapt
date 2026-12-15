@@ -92,12 +92,13 @@ You can also add `"githubAccessToken": "<token here>"` to prevent reaching API r
 | `GITHUB_ACCESS_TOKEN` | Token for GitHub API requests. Overrides `githubAccessToken` in `config.json`. |
 | `APP_WHITELIST` | Comma-separated app names. Only these apps are handled. |
 | `APP_BLACKLIST` | Comma-separated app names to skip. |
+| `VERBOSE` | Set to any value to also print logs to the terminal while running as an APT transport. |
 
 ## How it works
 
 On `apt update`, dynapt checks each app for a new release, downloads what changed, and answers `Release` and `Packages`. It keeps the generated data for 60 seconds, so multiple consecutive `apt update` don't reload everything.
 
-dynapt writes protocol messages to stdout. All its logs, including the version banner, go to stderr and are copied to `dynapt.log`.
+dynapt writes protocol messages to stdout. All its logs are copied to `dynapt.log`, and printed to stderr only if `VERBOSE` is set.
 
 ## Commands
 
