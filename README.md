@@ -136,3 +136,20 @@ Run `dynapt list` to check the status of packages handled by dynapt.
 [deb-get](https://github.com/wimpysworld/deb-get) is a package manager that fetches DEB files and [AM](https://github.com/ivan-hc/AM) is a package manager that fetches AppImage files.
 
 Their fetching works similarly to dynapt's, but the difference is dynapt **isn't** a package manager : it interfaces with APT instead, letting you keep using your usual tools, whether that's `apt`, `aptitude`, Synaptic, your desktop environment's app store, etc.
+
+## Install from source
+
+Prerequisites :
+
+- [Bun](https://github.com/oven-sh/bun) v1.2.0+ ;
+- all packages listed at *[Requirements](#requirements)*.
+
+```bash
+git clone https://git.kaki87.net/KaKi87/dynapt.git
+cd dynapt
+bun install
+bun run build
+bun run install-dev
+```
+
+Post-install : cf. *[Setup](#setup)*.
