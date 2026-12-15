@@ -115,7 +115,7 @@ dynapt version # print the version
 
 ### Logs
 
-Get your latest log entry from `dynapt.log` in addition to your APT command output to get help.
+Get your latest log entry from `/opt/dynapt/dynapt.log` in addition to your APT command output to get help.
 
 ### Clean cache
 
