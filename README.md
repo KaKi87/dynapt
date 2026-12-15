@@ -1,3 +1,9 @@
+[![git.kaki87.net](https://shields.kaki87.net/badge/git.kaki87.net-main-green?style=flat&logo=forgejo)](https://git.kaki87.net/KaKi87/dynapt) [![Stars](https://shields.kaki87.net/gitea/stars/KaKi87/dynapt?gitea_url=https%3A%2F%2Fgit.kaki87.net&logo=forgejo)](https://git.kaki87.net/KaKi87/dynapt)
+
+[![github.com](https://shields.kaki87.net/badge/github.com-mirror-blue?style=flat&logo=github)](https://github.com/KaKi87/dynapt) [![Stars](https://shields.kaki87.net/github/stars/KaKi87/dynapt)](https://github.com/KaKi87/dynapt)
+
+[![gist.github.com](https://shields.kaki87.net/badge/gist.github.com-tutorial-blue?style=flat&logo=github)](https://gist.github.com/KaKi87/f620788e9901abbfef4978eb7ad358b4) [![Stars](https://img.shields.io/github/gist/stars/f620788e9901abbfef4978eb7ad358b4)](https://gist.github.com/KaKi87/f620788e9901abbfef4978eb7ad358b4)
+
 # dynapt
 
 **Dyn**amic **APT** repository.
