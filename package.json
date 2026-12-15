@@ -22,7 +22,8 @@
         "strip-ansi": "^7.1.2"
     },
     "scripts": {
-        "build": "./build.sh"
+        "build": "./build.sh",
+        "install-dev": "sudo apt install ./build/dynapt-$(dpkg --print-architecture).deb -y --allow-downgrades"
     },
     "patchedDependencies": {
         "loxer@2.0.0": "patches/loxer@2.0.0.patch"
