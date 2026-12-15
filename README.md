@@ -72,6 +72,10 @@ And update APT, which downloads & packages your apps :
 sudo apt update
 ```
 
+### App-specific instructions
+
+See [App-specific instructions](/README_APP_SPECIFIC.md) for pre-made configurations for apps already tested with dynapt. 
+
 ### App options
 
 `apps` is a JSON array that takes the following item properties :
