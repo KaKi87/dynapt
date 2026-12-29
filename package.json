@@ -9,7 +9,7 @@
     },
     "dependencies": {
         "ascii-table": "^0.0.9",
-        "axios": "^1.13.2",
+        "axios": "^1.23.0",
         "commander": "^14.0.2",
         "dayjs": "^1.11.19",
         "dedent": "^1.7.0",
